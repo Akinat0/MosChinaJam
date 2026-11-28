@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5daa6613fe54835aa0b158b8346ef2b, type: 3}
+  m_Name: EmojiAllowlist
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Chat.EmojiAllowlist
+  emojis:
+  - "\U0001F44D"
+  - "\U0001F44E"
+  - "\U0001F600"
+  - "\U0001F62E"
+  - "\U0001F622"
+  - "\U0001F621"
+  - "\U0001F34A"
+  - "\U0001F34B"
+  - "\U0001F34E"
+  - "\U0001F34C"
+  - "\U0001F347"
+  - "\U0001F349"
+  - "\u27A1\uFE0F"
+  - "\u2B05\uFE0F"
+  - "\u2B06\uFE0F"
+  - "\u2B07\uFE0F"
+  - "\U0001F504"
+  - "\u2753"
+  - "\u2705"
+  - "\u274C"
+  - "\U0001F91D"
+  - "\U0001F381"
+  - "\u270B"
+  - "\U0001F64F"
+  - "1\uFE0F\u20E3"
+  - "2\uFE0F\u20E3"
+  - "3\uFE0F\u20E3"
+  - "4\uFE0F\u20E3"
+  - "5\uFE0F\u20E3"
+  - "6\uFE0F\u20E3"

@@ -1,0 +1,34 @@
+Unity Editor version:    6000.6.11f1 (34837772f4f8)
+Branch:                  6000.6/staging
+Build type:              Release
+Batch mode:              YES
+macOS version:           Version 14.3.1 (Build 23D60)
+Darwin version:          23.3.0
+Architecture:            x86_64
+Running under Rosetta:   NO
+Available memory:        16384 MB
+Date:                    2026-11-28T15:40:50Z
+[WARNING] The Intel macOS Editor is deprecated; it will no longer be available after Unity 6.7 LTS.
+
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 25861)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 25863)
+VBCSCompiler prewarm took 12.82 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-admin" at "2026-11-28T15:40:50.440026Z"
+Launching external process: /Applications/Unity/Hub/Editor/6000.6.11f1/Unity.app/Contents/Helpers/PackageManager/Server/UnityPackageManager
+
+COMMAND LINE ARGUMENTS:
+/Applications/Unity/Hub/Editor/6000.6.11f1/Unity.app/Contents/MacOS/Unity
+-batchmode
+-nographics
+-quit
+-projectPath
+/Users/admin/chinese-jam/MosChinaJam
+-logFile
+/Users/admin/chinese-jam/MosChinaJam/bootstrap.log
+-executeMethod
+TradeSim.EditorTools.TradeSimBootstrap.Bootstrap
+Successfully changed project path to: /Users/admin/chinese-jam/MosChinaJam
+/Users/admin/chinese-jam/MosChinaJam
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 1
+[Package Manager] Server process was shutdown

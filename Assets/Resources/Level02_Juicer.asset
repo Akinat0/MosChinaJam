@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8712718b05440cd9d5ecb9695bd0e65, type: 3}
+  m_Name: Level02_Juicer
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Levels.LevelDefinition
+  levelId: level02_juicer
+  maxSlots: 8
+  allowOneSidedTrade: 1
+  hostLoadout:
+    startingItems:
+    - {fileID: 11400000, guid: 4d4a639e5aea24d5fa7f9ae4a6b09941, type: 2}
+    - {fileID: 11400000, guid: 7cd37d77a13e94756b1e4c2456063955, type: 2}
+    questItems:
+    - {fileID: 11400000, guid: 51329004d131744b2b8ebc6ae0c8607e, type: 2}
+  clientLoadout:
+    startingItems:
+    - {fileID: 11400000, guid: 27b500821f2864812b68ffb452318914, type: 2}
+    - {fileID: 11400000, guid: 2e2fcfd6539ca41acbf2642ff695b6b9, type: 2}
+    questItems:
+    - {fileID: 11400000, guid: 1eede176981684abaa64d5585c7fb941, type: 2}
+  allowedRecipes:
+  - {fileID: 11400000, guid: 154ebed8f2a6f482d8d07d7d39224727, type: 2}
+  - {fileID: 11400000, guid: ed12a915a29fc45adbe42e879255c342, type: 2}
+  - {fileID: 11400000, guid: 95d0b49da8e8044f9a7caac941cdbfca, type: 2}

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bffc6e9eb2b43cca0eb3eb80c2d2b18, type: 3}
+  m_Name: Item_screw
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.ItemDefinition
+  itemId: screw
+  displayName: "\u0412\u0438\u043D\u0442"
+  sprite: {fileID: 1429817519544748392, guid: d0b803dece3ea477cb0b32fa4a98bc0c, type: 3}
+  tag: screw
