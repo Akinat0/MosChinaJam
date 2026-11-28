@@ -22,6 +22,8 @@ namespace TradeSim.UI
         [SerializeField] Image partnerOfferImage;
         [SerializeField] Image myOfferSlotBg;
         [SerializeField] Image partnerOfferSlotBg;
+        [SerializeField] Image myOfferConfirmHighlight;
+        [SerializeField] Image partnerOfferConfirmHighlight;
         [SerializeField] Button myOfferButton;
         [SerializeField] Button clearOfferButton;
         [SerializeField] Button confirmTradeButton;
@@ -44,6 +46,7 @@ namespace TradeSim.UI
 
         [Header("Chat")]
         [SerializeField] Transform chatContent;
+        [SerializeField] ScrollRect chatScroll;
         [SerializeField] ChatBubbleView chatBubblePrefab;
         [SerializeField] Transform emojiGrid;
         [SerializeField] EmojiButtonView emojiButtonPrefab;
@@ -86,6 +89,8 @@ namespace TradeSim.UI
             Image partnerOffer,
             Image myOfferBg,
             Image partnerOfferBg,
+            Image myOfferConfirm,
+            Image partnerOfferConfirm,
             Button myOfferBtn,
             Button clearOffer,
             Button confirmTrade,
@@ -122,6 +127,8 @@ namespace TradeSim.UI
             partnerOfferImage = partnerOffer;
             myOfferSlotBg = myOfferBg;
             partnerOfferSlotBg = partnerOfferBg;
+            myOfferConfirmHighlight = myOfferConfirm;
+            partnerOfferConfirmHighlight = partnerOfferConfirm;
             myOfferButton = myOfferBtn;
             clearOfferButton = clearOffer;
             confirmTradeButton = confirmTrade;
@@ -445,8 +452,12 @@ namespace TradeSim.UI
 
             ItemSlotView.ApplyIcon(myOfferImage, localOffer);
             ItemSlotView.ApplyIcon(partnerOfferImage, partnerOffer);
-            SetOfferSlotHighlight(myOfferSlotBg, hasAnyOffer && localConfirmed);
-            SetOfferSlotHighlight(partnerOfferSlotBg, hasAnyOffer && partnerConfirmed);
+            if (myOfferSlotBg != null)
+                myOfferSlotBg.color = UiFactory.SlotTan;
+            if (partnerOfferSlotBg != null)
+                partnerOfferSlotBg.color = UiFactory.SlotTan;
+            SetOfferConfirmHighlight(myOfferConfirmHighlight, hasAnyOffer && localConfirmed);
+            SetOfferConfirmHighlight(partnerOfferConfirmHighlight, hasAnyOffer && partnerConfirmed);
             RefreshConfirmButton(localConfirmed, hasAnyOffer);
 
             if (tradeStatusText != null)
@@ -456,11 +467,12 @@ namespace TradeSim.UI
             }
         }
 
-        static void SetOfferSlotHighlight(Image slotBg, bool confirmed)
+        static void SetOfferConfirmHighlight(Image highlight, bool confirmed)
         {
-            if (slotBg == null)
+            if (highlight == null)
                 return;
-            slotBg.color = confirmed ? OfferConfirmedGreen : UiFactory.SlotTan;
+            highlight.enabled = confirmed;
+            highlight.color = confirmed ? OfferConfirmedGreen : Color.clear;
         }
 
         void RefreshConfirmButton(bool localConfirmed, bool hasAnyOffer)
@@ -582,6 +594,12 @@ namespace TradeSim.UI
                 ChatBubbleView bubble = Instantiate(chatBubblePrefab, chatContent);
                 bubble.gameObject.SetActive(true);
                 bubble.SetEmoji(emoji, mine);
+            }
+
+            if (chatScroll != null)
+            {
+                Canvas.ForceUpdateCanvases();
+                chatScroll.verticalNormalizedPosition = 0f;
             }
         }
 

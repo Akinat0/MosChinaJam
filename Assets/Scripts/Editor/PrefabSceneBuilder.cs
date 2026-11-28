@@ -44,7 +44,6 @@ namespace TradeSim.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             string report = ValidateAll();
-            EditorUtility.DisplayDialog("TradeSim Prefabs", report, "OK");
             Debug.Log(report);
             if (report.Contains("MISSING:"))
                 throw new System.Exception(report);
@@ -432,17 +431,9 @@ namespace TradeSim.EditorTools
             UiFactory.SetAnchors(craftBtn.GetComponent<RectTransform>(), new Vector2(0.1f, 0.62f), new Vector2(0.45f, 0.70f), Vector2.zero, Vector2.zero);
             var clearCraftBtn = UiFactory.CreateButton("ClearCraftButton", left.transform, "Сброс");
             UiFactory.SetAnchors(clearCraftBtn.GetComponent<RectTransform>(), new Vector2(0.55f, 0.62f), new Vector2(0.9f, 0.70f), Vector2.zero, Vector2.zero);
-
-            var emojiScroll = UiFactory.CreateScroll("EmojiScroll", left.transform, out var emojiContent, verticalLayout: false);
-            UiFactory.SetAnchors(emojiScroll.GetComponent<RectTransform>(), new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.58f), Vector2.zero, Vector2.zero);
-            var emojiGrid = emojiContent.gameObject.AddComponent<GridLayoutGroup>();
-            emojiGrid.cellSize = new Vector2(72, 72);
-            emojiGrid.spacing = new Vector2(8, 8);
-            emojiGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            emojiGrid.constraintCount = 4;
-            emojiGrid.padding = new RectOffset(8, 8, 8, 8);
-            emojiGrid.childAlignment = TextAnchor.UpperCenter;
-            emojiContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var leftHint = UiFactory.CreatePanel("CraftPoolHint", left.transform, new Color(1, 1, 1, 0.1f));
+            UiFactory.SetAnchors(leftHint.rectTransform, new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.58f), Vector2.zero, Vector2.zero);
+            UiFactory.CreateText("Hint", leftHint.transform, "Клик: в обмен\nDrag: в крафт\nКлик по обмену: вернуть", 18f);
 
             var inventoryRoot = UiFactory.CreatePanel("InventoryGrid", center.transform, new Color(1, 1, 1, 0.08f));
             UiFactory.SetAnchors(inventoryRoot.rectTransform, new Vector2(0.08f, 0.42f), new Vector2(0.92f, 0.92f), Vector2.zero, Vector2.zero);
@@ -454,10 +445,15 @@ namespace TradeSim.EditorTools
             grid.childAlignment = TextAnchor.UpperCenter;
             grid.padding = new RectOffset(12, 12, 12, 12);
 
-            var myOffer = CreateOfferSlot("MyOffer", center.transform, new Vector2(0.15f, 0.22f), new Vector2(0.35f, 0.36f), out var myOfferBg);
-            var partnerOffer = CreateOfferSlot("PartnerOffer", center.transform, new Vector2(0.65f, 0.22f), new Vector2(0.85f, 0.36f), out var partnerOfferBg);
-            var myOfferBtn = myOfferBg.gameObject.AddComponent<Button>();
-            myOfferBtn.targetGraphic = myOfferBg;
+            var myOffer = CreateOfferSlot("MyOffer", center.transform, new Vector2(0.15f, 0.22f), new Vector2(0.35f, 0.36f), out var myOfferBg, out var myOfferConfirm);
+            var partnerOffer = CreateOfferSlot("PartnerOffer", center.transform, new Vector2(0.65f, 0.22f), new Vector2(0.85f, 0.36f), out var partnerOfferBg, out var partnerOfferConfirm);
+            var clickGo = new GameObject("OfferClick", typeof(RectTransform), typeof(Image));
+            clickGo.transform.SetParent(myOfferBg.transform, false);
+            var clickImg = clickGo.GetComponent<Image>();
+            clickImg.color = Color.clear;
+            UiFactory.Stretch(clickGo.GetComponent<RectTransform>(), 0f);
+            var myOfferBtn = clickGo.AddComponent<Button>();
+            myOfferBtn.targetGraphic = clickImg;
             myOfferBtn.transition = Selectable.Transition.None;
 
             var clearOffer = UiFactory.CreateButton("ClearOffer", center.transform, "Убрать");
@@ -475,10 +471,14 @@ namespace TradeSim.EditorTools
             questIcons.gameObject.AddComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
 
             var chatScroll = UiFactory.CreateScroll("ChatScroll", right.transform, out var chatContent);
-            UiFactory.SetAnchors(chatScroll.GetComponent<RectTransform>(), new Vector2(0.06f, 0.28f), new Vector2(0.94f, 0.76f), Vector2.zero, Vector2.zero);
+            UiFactory.SetAnchors(chatScroll.GetComponent<RectTransform>(), new Vector2(0.06f, 0.42f), new Vector2(0.94f, 0.76f), Vector2.zero, Vector2.zero);
+            chatScroll.vertical = true;
+            chatScroll.horizontal = false;
+            chatScroll.movementType = ScrollRect.MovementType.Clamped;
+            chatScroll.scrollSensitivity = 30f;
 
             var composeBg = UiFactory.CreatePanel("ChatCompose", right.transform, new Color(1f, 1f, 1f, 0.12f));
-            UiFactory.SetAnchors(composeBg.rectTransform, new Vector2(0.06f, 0.04f), new Vector2(0.94f, 0.26f), Vector2.zero, Vector2.zero);
+            UiFactory.SetAnchors(composeBg.rectTransform, new Vector2(0.06f, 0.28f), new Vector2(0.94f, 0.40f), Vector2.zero, Vector2.zero);
             var composeLayout = composeBg.gameObject.AddComponent<VerticalLayoutGroup>();
             composeLayout.padding = new RectOffset(8, 8, 8, 8);
             composeLayout.spacing = 8f;
@@ -506,8 +506,23 @@ namespace TradeSim.EditorTools
             var sendChatBtn = UiFactory.CreateButton("SendChatButton", composeBg.transform, "Отправить");
             var sendLe = sendChatBtn.gameObject.AddComponent<LayoutElement>();
             sendLe.flexibleWidth = 1f;
-            sendLe.preferredHeight = 44f;
-            sendLe.minHeight = 44f;
+            sendLe.preferredHeight = 40f;
+            sendLe.minHeight = 40f;
+
+            var emojiScroll = UiFactory.CreateScroll("EmojiScroll", right.transform, out var emojiContent, verticalLayout: false);
+            UiFactory.SetAnchors(emojiScroll.GetComponent<RectTransform>(), new Vector2(0.06f, 0.02f), new Vector2(0.94f, 0.26f), Vector2.zero, Vector2.zero);
+            emojiScroll.vertical = true;
+            emojiScroll.horizontal = false;
+            emojiScroll.movementType = ScrollRect.MovementType.Clamped;
+            emojiScroll.scrollSensitivity = 30f;
+            var emojiGrid = emojiContent.gameObject.AddComponent<GridLayoutGroup>();
+            emojiGrid.cellSize = new Vector2(56, 56);
+            emojiGrid.spacing = new Vector2(6, 6);
+            emojiGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            emojiGrid.constraintCount = 4;
+            emojiGrid.padding = new RectOffset(8, 8, 8, 8);
+            emojiGrid.childAlignment = TextAnchor.UpperCenter;
+            emojiContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var winPanel = UiFactory.CreatePanel("WinPanel", canvasGo.transform, new Color(0f, 0f, 0f, 0.65f));
             UiFactory.Stretch(winPanel.rectTransform);
@@ -529,6 +544,8 @@ namespace TradeSim.EditorTools
                 partnerOffer,
                 myOfferBg,
                 partnerOfferBg,
+                myOfferConfirm,
+                partnerOfferConfirm,
                 myOfferBtn,
                 clearOffer,
                 confirm,
@@ -569,6 +586,10 @@ namespace TradeSim.EditorTools
             if (sessionPrefab == null)
                 Debug.LogError("GameSession prefab component missing while building GameCanvas");
 
+            var hudSo = new SerializedObject(hud);
+            hudSo.FindProperty("chatScroll").objectReferenceValue = chatScroll;
+            hudSo.ApplyModifiedPropertiesWithoutUndo();
+
             string path = $"{UiPrefabFolder}/GameCanvas.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(canvasGo, path);
             Object.DestroyImmediate(canvasGo);
@@ -587,8 +608,22 @@ namespace TradeSim.EditorTools
 
         static Image CreateOfferSlot(string name, Transform parent, Vector2 min, Vector2 max, out Image background)
         {
+            return CreateOfferSlot(name, parent, min, max, out background, out _);
+        }
+
+        static Image CreateOfferSlot(string name, Transform parent, Vector2 min, Vector2 max, out Image background, out Image confirmHighlight)
+        {
             background = UiFactory.CreatePanel(name + "Bg", parent, UiFactory.SlotTan);
             UiFactory.SetAnchors(background.rectTransform, min, max, Vector2.zero, Vector2.zero);
+
+            var highlightGo = new GameObject("ConfirmHighlight", typeof(RectTransform), typeof(Image));
+            highlightGo.transform.SetParent(background.transform, false);
+            confirmHighlight = highlightGo.GetComponent<Image>();
+            confirmHighlight.raycastTarget = false;
+            confirmHighlight.enabled = false;
+            confirmHighlight.color = Color.clear;
+            UiFactory.Stretch(confirmHighlight.rectTransform, 0f);
+
             var iconGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             iconGo.transform.SetParent(background.transform, false);
             var icon = iconGo.GetComponent<Image>();
@@ -728,7 +763,7 @@ namespace TradeSim.EditorTools
                         "partnerOfferSlotBg", "myOfferButton", "clearOfferButton", "confirmTradeButton",
                         "confirmTradeLabel", "tradeStatusText", "questIconsRoot", "questStatusText",
                         "questIconPrefab", "craftSlotA", "craftSlotB", "craftResult", "craftDropA", "craftDropB",
-                        "craftButton", "clearCraftButton", "chatContent", "chatBubblePrefab", "emojiGrid",
+                        "craftButton", "clearCraftButton", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
                         "emojiButtonPrefab", "chatComposeIcons", "chatEmojiIconPrefab", "sendChatButton",
                         "rootCanvas", "dragGhostPrefab", "winPanel", "winText", "nextLevelButton", "leaveToLobbyButton"
                     };
