@@ -14,6 +14,11 @@ namespace TradeSim.UI
 {
     public class GameHud : MonoBehaviour
     {
+        [Header("Character")]
+        [SerializeField] Image characterImage;
+        [SerializeField] Sprite russiaSprite;
+        [SerializeField] Sprite chinaSprite;
+
         [Header("Inventory")]
         [SerializeField] Transform inventoryGrid;
         [SerializeField] ItemSlotView itemSlotPrefab;
@@ -218,6 +223,7 @@ namespace TradeSim.UI
                 RefreshTrade();
             };
             player.OfferedItemId.OnValueChanged += OnLocalOfferChanged;
+            player.SeatIndex.OnValueChanged += (_, __) => RefreshCharacter();
         }
 
         void OnLocalOfferChanged(FixedString64Bytes previous, FixedString64Bytes next)
@@ -283,6 +289,7 @@ namespace TradeSim.UI
 
         void RefreshAll()
         {
+            RefreshCharacter();
             BuildEmojiPicker();
             RefreshInventory();
             RefreshTrade();
@@ -291,6 +298,15 @@ namespace TradeSim.UI
             RefreshWin();
             RefreshChat();
             RefreshHotseatChrome();
+        }
+
+        void RefreshCharacter()
+        {
+            var player = GameSession.Instance?.GetLocalPlayer();
+            if (characterImage == null || player == null)
+                return;
+
+            characterImage.sprite = player.UsesHostLoadout ? russiaSprite : chinaSprite;
         }
 
         void RefreshHotseatChrome()
