@@ -1,0 +1,5 @@
+Twemoji: man facepalming (1f926-200d-2642-fe0f).
+Graphics by Twitter, Inc. and other Twemoji contributors.
+Source: https://github.com/jdecked/twemoji/blob/main/assets/72x72/1f926-200d-2642-fe0f.png
+Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Unmodified image; local filename omits the variation selector to match EmojiSprites resource naming.

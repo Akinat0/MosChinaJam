@@ -232,7 +232,7 @@ namespace TradeSim.EditorTools
                 AssetDatabase.CreateAsset(list, path);
             }
 
-            list.emojis = BuildLargeEmojiPool(400);
+            list.emojis = BuildEmojiPool();
             list.Rebuild();
             EditorUtility.SetDirty(list);
             string resPath = $"{ResourcesPath}/EmojiAllowlist.asset";
@@ -250,47 +250,17 @@ namespace TradeSim.EditorTools
             return AssetDatabase.LoadAssetAtPath<EmojiAllowlist>(resPath) ?? list;
         }
 
-        static List<string> BuildLargeEmojiPool(int targetCount)
+        static List<string> BuildEmojiPool()
         {
-            var pool = new List<string>(targetCount + 32)
+            return new List<string>
             {
-                "👍", "👎", "😀", "😮", "😢", "😡", "🍊", "🍋", "🍎", "🍌",
-                "🍇", "🍉", "➡️", "⬅️", "⬆️", "⬇️", "🔄", "❓", "✅", "❌",
-                "🤝", "🎁", "✋", "🙏", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣",
-                "7️⃣", "8️⃣", "9️⃣", "0️⃣"
+                "👌", "💩", "🤦‍♂️", "👍", "🤖", "😭", "❤️", "😘",
+                "🍑", "🙌", "➡️", "✔️", "🙏", "❓", "👀", "😡",
+                "🤝", "☠️", "🤏", "🤌", "💪", "🍆", "🌱", "👅",
+                "🐣", "🙈", "🍒", "🍠", "🧀", "🍙", "🎂", "⛩️",
+                "🗿", "🎁", "❌", "⁉️", "🕑"
             };
-
-            void AddRange(int start, int end)
-            {
-                for (int cp = start; cp <= end && pool.Count < targetCount; cp++)
-                {
-                    string emoji = char.ConvertFromUtf32(cp);
-                    if (!pool.Contains(emoji))
-                        pool.Add(emoji);
-                }
-            }
-
-            AddRange(0x1F600, 0x1F64F);
-            AddRange(0x1F910, 0x1F92F);
-            AddRange(0x1F970, 0x1F97F);
-            AddRange(0x1F440, 0x1F4AF);
-            AddRange(0x1F330, 0x1F37F);
-            AddRange(0x1F400, 0x1F43F);
-            AddRange(0x1F980, 0x1F9A0);
-            AddRange(0x1F680, 0x1F6A8);
-            AddRange(0x1F3A0, 0x1F3D3);
-            AddRange(0x1F300, 0x1F32F);
-            AddRange(0x1F4B0, 0x1F4FF);
-            AddRange(0x1F500, 0x1F53D);
-            AddRange(0x1F550, 0x1F567);
-            AddRange(0x1F9B0, 0x1F9FF);
-            AddRange(0x2600, 0x27BF);
-
-            if (pool.Count > targetCount)
-                pool.RemoveRange(targetCount, pool.Count - targetCount);
-            return pool;
         }
-
 
         static void UpdateBuildSettings()
         {
