@@ -336,26 +336,6 @@ namespace TradeSim.Network
             InventoryChanged?.Invoke();
         }
 
-        public void RequestReturnSlots(bool craft)
-        {
-            if (!IsOwner || OperationPending) return;
-            OperationPending = true;
-            ReturnSlotsServerRpc(craft);
-        }
-
-        [ServerRpc]
-        void ReturnSlotsServerRpc(bool craft)
-        {
-            int first = craft ? CraftA : Offer, last = craft ? CraftB : Offer;
-            for (int source = first; source <= last; source++)
-            {
-                int target = ServerFindEmptySlot();
-                if (target < 0) break;
-                ServerMove(source, target, ReadSlot(source), "");
-            }
-            MoveFinishedClientRpc(new ClientRpcParams { Send = new ClientRpcSendParams { TargetClientIds = new[] { OwnerClientId } } });
-        }
-
         [ServerRpc]
         public void RequestConfirmTradeServerRpc(bool confirmed, ushort epoch)
         {

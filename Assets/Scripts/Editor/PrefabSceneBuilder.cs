@@ -453,8 +453,6 @@ namespace TradeSim.EditorTools
 
             var craftBtn = UiFactory.CreateButton("CraftButton", left.transform, "Крафт");
             UiFactory.SetAnchors(craftBtn.GetComponent<RectTransform>(), new Vector2(0.1f, 0.62f), new Vector2(0.45f, 0.70f), Vector2.zero, Vector2.zero);
-            var clearCraftBtn = UiFactory.CreateButton("ClearCraftButton", left.transform, "Сброс");
-            UiFactory.SetAnchors(clearCraftBtn.GetComponent<RectTransform>(), new Vector2(0.55f, 0.62f), new Vector2(0.9f, 0.70f), Vector2.zero, Vector2.zero);
             var leftHint = UiFactory.CreatePanel("CraftPoolHint", left.transform, new Color(1, 1, 1, 0.1f));
             UiFactory.SetAnchors(leftHint.rectTransform, new Vector2(0.06f, 0.05f), new Vector2(0.94f, 0.58f), Vector2.zero, Vector2.zero);
             UiFactory.CreateText("Hint", leftHint.transform, "Клик: в обмен\nDrag: в крафт\nКлик по обмену: вернуть", 18f);
@@ -480,8 +478,6 @@ namespace TradeSim.EditorTools
             myOfferBtn.targetGraphic = clickImg;
             myOfferBtn.transition = Selectable.Transition.None;
 
-            var clearOffer = UiFactory.CreateButton("ClearOffer", center.transform, "Убрать");
-            UiFactory.SetAnchors(clearOffer.GetComponent<RectTransform>(), new Vector2(0.1f, 0.10f), new Vector2(0.4f, 0.18f), Vector2.zero, Vector2.zero);
             var confirm = UiFactory.CreateButton("ConfirmTrade", center.transform, "Подтвердить");
             UiFactory.SetAnchors(confirm.GetComponent<RectTransform>(), new Vector2(0.6f, 0.10f), new Vector2(0.9f, 0.18f), Vector2.zero, Vector2.zero);
             var confirmLabel = confirm.GetComponentInChildren<TMP_Text>();
@@ -601,7 +597,6 @@ namespace TradeSim.EditorTools
                 myOfferConfirm,
                 partnerOfferConfirm,
                 myOfferBtn,
-                clearOffer,
                 confirm,
                 confirmLabel,
                 tradeStatus,
@@ -614,7 +609,6 @@ namespace TradeSim.EditorTools
                 dropA,
                 dropB,
                 craftBtn,
-                clearCraftBtn,
                 chatContent,
                 chatBubble,
                 emojiContent,
@@ -823,10 +817,10 @@ namespace TradeSim.EditorTools
                     {
                         "inventoryGrid", "itemSlotPrefab", "myOfferImage", "partnerOfferImage", "myOfferSlotBg",
                         "partnerOfferSlotBg", "myOfferConfirmHighlight", "partnerOfferConfirmHighlight",
-                        "clearOfferButton", "confirmTradeButton",
+                        "confirmTradeButton",
                         "confirmTradeLabel", "tradeStatusText", "questIconsRoot", "questStatusText",
                         "questIconPrefab", "craftSlotA", "craftSlotB", "craftResult",
-                        "tooltip", "recipeList", "clearCraftButton", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
+                        "tooltip", "recipeList", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
                         "emojiButtonPrefab", "chatComposeIcons", "chatEmojiIconPrefab", "sendChatButton",
                         "chatBackspaceButton", "passTurnButton", "handoffPanel", "handoffLabel", "handoffContinueButton",
                         "rootCanvas", "dragGhostPrefab", "winPanel", "winText", "nextLevelButton", "leaveToLobbyButton"

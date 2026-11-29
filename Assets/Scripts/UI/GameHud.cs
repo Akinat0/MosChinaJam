@@ -25,7 +25,6 @@ namespace TradeSim.UI
         [SerializeField] Image myOfferConfirmHighlight;
         [SerializeField] Image partnerOfferConfirmHighlight;
         [SerializeField] Button myOfferButton;
-        [SerializeField] Button clearOfferButton;
         [SerializeField] Button confirmTradeButton;
         [SerializeField] TMP_Text confirmTradeLabel;
         [SerializeField] TMP_Text tradeStatusText;
@@ -42,7 +41,6 @@ namespace TradeSim.UI
         [SerializeField] CraftDropTarget craftDropA;
         [SerializeField] CraftDropTarget craftDropB;
         [SerializeField] Button craftButton;
-        [SerializeField] Button clearCraftButton;
 
         [Header("Chat")]
         [SerializeField] Transform chatContent;
@@ -99,7 +97,6 @@ namespace TradeSim.UI
             Image myOfferConfirm,
             Image partnerOfferConfirm,
             Button myOfferBtn,
-            Button clearOffer,
             Button confirmTrade,
             TMP_Text confirmLabel,
             TMP_Text tradeStatus,
@@ -112,7 +109,6 @@ namespace TradeSim.UI
             CraftDropTarget dropA,
             CraftDropTarget dropB,
             Button craft,
-            Button clearCraft,
             Transform chat,
             ChatBubbleView bubblePrefab,
             Transform emoji,
@@ -142,7 +138,6 @@ namespace TradeSim.UI
             myOfferConfirmHighlight = myOfferConfirm;
             partnerOfferConfirmHighlight = partnerOfferConfirm;
             myOfferButton = myOfferBtn;
-            clearOfferButton = clearOffer;
             confirmTradeButton = confirmTrade;
             confirmTradeLabel = confirmLabel;
             tradeStatusText = tradeStatus;
@@ -155,7 +150,6 @@ namespace TradeSim.UI
             craftDropA = dropA;
             craftDropB = dropB;
             craftButton = craft;
-            clearCraftButton = clearCraft;
             chatContent = chat;
             chatBubblePrefab = bubblePrefab;
             emojiGrid = emoji;
@@ -216,11 +210,9 @@ namespace TradeSim.UI
 
         void WireButtons()
         {
-            if (_wired || clearOfferButton == null) return;
+            if (_wired || confirmTradeButton == null) return;
             _wired = true;
-            clearOfferButton.onClick.AddListener(ClearOffer);
             confirmTradeButton.onClick.AddListener(ConfirmTrade);
-            clearCraftButton.onClick.AddListener(ClearCraft);
             if (craftButton != null) craftButton.gameObject.SetActive(false);
             if (myOfferButton != null) myOfferButton.gameObject.SetActive(false);
             leaveToLobbyButton?.onClick.AddListener(LeaveToLobby);
@@ -440,8 +432,6 @@ namespace TradeSim.UI
             SetOfferConfirmHighlight(partnerOfferConfirmHighlight, hasAnyOffer && partnerConfirmed);
             RefreshConfirmButton(localConfirmed, hasAnyOffer);
 
-            if (clearOfferButton != null)
-                clearOfferButton.interactable = hasAnyOffer && !string.IsNullOrEmpty(localOffer) && !localConfirmed;
 
             if (tradeStatusText != null)
             {
@@ -552,11 +542,7 @@ namespace TradeSim.UI
             GameSession.Instance?.RequestNextLevelServerRpc();
         }
 
-        void ClearOffer()
-        {
-            if (IsHandoffBlocking() || IsLocalConfirmed()) return;
-            GameSession.Instance?.GetLocalPlayer()?.RequestReturnSlots(false);
-        }
+
 
         void ConfirmTrade()
         {
@@ -580,11 +566,7 @@ namespace TradeSim.UI
             player.RequestConfirmTradeServerRpc(desired, session.TradeEpoch.Value);
         }
 
-        void ClearCraft()
-        {
-            if (IsHandoffBlocking()) return;
-            GameSession.Instance?.GetLocalPlayer()?.RequestReturnSlots(true);
-        }
+
 
         void SelectEmoji(string emoji)
         {
