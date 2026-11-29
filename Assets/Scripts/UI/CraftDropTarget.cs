@@ -13,12 +13,6 @@ namespace TradeSim.UI
 
         public Action<string> Dropped;
 
-        public void Bind(Image highlightImage, Color normal)
-        {
-            highlight = highlightImage;
-            normalColor = normal;
-        }
-
         public void OnDrop(PointerEventData eventData)
         {
             if (!ItemDragSource.IsDragging || string.IsNullOrEmpty(ItemDragSource.ActiveItemId))

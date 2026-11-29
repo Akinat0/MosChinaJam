@@ -42,7 +42,7 @@ namespace TradeSim.UI
             {
                 _ghost = Instantiate(_ghostPrefab, _canvas.transform);
                 _ghost.gameObject.SetActive(true);
-                _ghost.Setup(icon.sprite, Color.white);
+                _ghost.Setup(icon.sprite, icon.color);
                 _ghost.Rect.position = e.position;
             }
             icon.enabled = false;
@@ -65,14 +65,6 @@ namespace TradeSim.UI
 
         public ItemDragSource Drag => drag;
 
-        public void Bind(Image iconImage, ItemDragSource dragSource, CanvasGroup group)
-        {
-            icon = iconImage;
-            drag = dragSource;
-            canvasGroup = group;
-            dragSource?.Bind(iconImage);
-        }
-
         public void SetItem(string itemId)
         {
             string id = ItemIds.Normalize(itemId);
@@ -84,11 +76,12 @@ namespace TradeSim.UI
             if (_source == this) icon.enabled = false;
         }
 
+        [SerializeField, Range(0,1)] float occupiedOpacity = 0.35f;
         public void SetOccupied(bool occupied)
         {
             if (canvasGroup == null)
                 return;
-            canvasGroup.alpha = occupied ? 0.35f : 1f;
+            canvasGroup.alpha = occupied ? occupiedOpacity : 1f;
             canvasGroup.blocksRaycasts = !occupied;
         }
 
@@ -102,7 +95,6 @@ namespace TradeSim.UI
             {
                 image.enabled = false;
                 image.sprite = null;
-                image.color = Color.white;
                 return;
             }
 
@@ -110,18 +102,9 @@ namespace TradeSim.UI
             if (def.sprite != null)
             {
                 image.sprite = def.sprite;
-                image.color = Color.white;
                 image.preserveAspect = true;
             }
-            else
-            {
-                image.sprite = null;
-                image.color = id == "lemon"
-                    ? new Color(0.95f, 0.9f, 0.2f)
-                    : id == "orange"
-                        ? new Color(1f, 0.55f, 0.1f)
-                        : Color.magenta;
-            }
+            else image.sprite = null;
         }
     }
 }

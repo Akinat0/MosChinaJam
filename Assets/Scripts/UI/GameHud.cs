@@ -20,11 +20,8 @@ namespace TradeSim.UI
         [Header("Trade")]
         [SerializeField] Image myOfferImage;
         [SerializeField] Image partnerOfferImage;
-        [SerializeField] Image myOfferSlotBg;
-        [SerializeField] Image partnerOfferSlotBg;
         [SerializeField] Image myOfferConfirmHighlight;
         [SerializeField] Image partnerOfferConfirmHighlight;
-        [SerializeField] Button myOfferButton;
         [SerializeField] Button confirmTradeButton;
         [SerializeField] TMP_Text confirmTradeLabel;
         [SerializeField] TMP_Text tradeStatusText;
@@ -32,15 +29,11 @@ namespace TradeSim.UI
         [Header("Quest")]
         [SerializeField] Transform questIconsRoot;
         [SerializeField] TMP_Text questStatusText;
-        [SerializeField] Image questIconPrefab;
 
         [Header("Craft")]
         [SerializeField] Image craftSlotA;
         [SerializeField] Image craftSlotB;
         [SerializeField] Image craftResult;
-        [SerializeField] CraftDropTarget craftDropA;
-        [SerializeField] CraftDropTarget craftDropB;
-        [SerializeField] Button craftButton;
 
         [Header("Chat")]
         [SerializeField] Transform chatContent;
@@ -79,100 +72,27 @@ namespace TradeSim.UI
         readonly HashSet<PlayerNetworkState> _subscribedPlayers = new();
 
         const int MaxPendingEmojis = 10;
-        static readonly Color OfferConfirmedGreen = new(0.45f, 0.85f, 0.45f, 1f);
+        [Header("State appearance")]
+        [SerializeField] Color offerConfirmedColor = new(0.45f, 0.85f, 0.45f, 1f);
+        [SerializeField] Color questSubmittedColor = Color.white;
+        [SerializeField] Color questPendingColor = new(1,1,1,0.35f);
+        [Header("State text")]
+        [SerializeField] string confirmText = "Подтвердить";
+        [SerializeField] string cancelConfirmText = "Отменить";
+        [SerializeField] string questCompleteText = "Задание выполнено";
+        [SerializeField] string questPendingText = "Перетащи нужный предмет в задание";
+        [SerializeField] string levelCompleteText = "Уровень пройден!";
+        [SerializeField] string gameCompleteText = "Игра пройдена!";
+        [SerializeField, TextArea] string handoffTextFormat = "Ход игрока {0}\nПередайте устройство";
+        [SerializeField] string tradeStatusFormat = "Ты: {0} [{1}] | Партнёр: {2}";
+        [SerializeField] string confirmedText = "OK";
+        [SerializeField] string waitingText = "...";
 
         readonly List<string> _pendingEmojis = new();
         bool _emojiBuilt;
         bool _wired;
         bool _confirmInFlight;
         bool _desiredConfirm;
-
-        public void BindSerialized(
-            Transform inventory,
-            ItemSlotView slotPrefab,
-            Image myOffer,
-            Image partnerOffer,
-            Image myOfferBg,
-            Image partnerOfferBg,
-            Image myOfferConfirm,
-            Image partnerOfferConfirm,
-            Button myOfferBtn,
-            Button confirmTrade,
-            TMP_Text confirmLabel,
-            TMP_Text tradeStatus,
-            Transform questIcons,
-            TMP_Text questStatus,
-            Image questIcon,
-            Image craftA,
-            Image craftB,
-            Image craftResultImage,
-            CraftDropTarget dropA,
-            CraftDropTarget dropB,
-            Button craft,
-            Transform chat,
-            ChatBubbleView bubblePrefab,
-            Transform emoji,
-            EmojiButtonView emojiPrefab,
-            Transform composeIcons,
-            ChatEmojiIconView emojiIconPrefab,
-            Button sendChat,
-            Button backspace,
-            Button passTurn,
-            GameObject handoff,
-            TMP_Text handoffText,
-            Button handoffContinue,
-            Canvas canvas,
-            DragGhostView ghostPrefab,
-            GameObject win,
-            TMP_Text winLabel,
-            Button nextLevel,
-            Button leaveToLobby,
-            string lobbyScene)
-        {
-            inventoryGrid = inventory;
-            itemSlotPrefab = slotPrefab;
-            myOfferImage = myOffer;
-            partnerOfferImage = partnerOffer;
-            myOfferSlotBg = myOfferBg;
-            partnerOfferSlotBg = partnerOfferBg;
-            myOfferConfirmHighlight = myOfferConfirm;
-            partnerOfferConfirmHighlight = partnerOfferConfirm;
-            myOfferButton = myOfferBtn;
-            confirmTradeButton = confirmTrade;
-            confirmTradeLabel = confirmLabel;
-            tradeStatusText = tradeStatus;
-            questIconsRoot = questIcons;
-            questStatusText = questStatus;
-            questIconPrefab = questIcon;
-            craftSlotA = craftA;
-            craftSlotB = craftB;
-            craftResult = craftResultImage;
-            craftDropA = dropA;
-            craftDropB = dropB;
-            craftButton = craft;
-            chatContent = chat;
-            chatBubblePrefab = bubblePrefab;
-            emojiGrid = emoji;
-            emojiButtonPrefab = emojiPrefab;
-            chatComposeIcons = composeIcons;
-            chatEmojiIconPrefab = emojiIconPrefab;
-            sendChatButton = sendChat;
-            chatBackspaceButton = backspace;
-            passTurnButton = passTurn;
-            handoffPanel = handoff;
-            handoffLabel = handoffText;
-            handoffContinueButton = handoffContinue;
-            rootCanvas = canvas;
-            dragGhostPrefab = ghostPrefab;
-            winPanel = win;
-            winText = winLabel;
-            nextLevelButton = nextLevel;
-            leaveToLobbyButton = leaveToLobby;
-            lobbySceneName = lobbyScene;
-            _wired = false;
-            WireButtons();
-            RefreshComposePreview();
-        }
 
         void OnEnable()
         {
@@ -213,8 +133,6 @@ namespace TradeSim.UI
             if (_wired || confirmTradeButton == null) return;
             _wired = true;
             confirmTradeButton.onClick.AddListener(ConfirmTrade);
-            if (craftButton != null) craftButton.gameObject.SetActive(false);
-            if (myOfferButton != null) myOfferButton.gameObject.SetActive(false);
             leaveToLobbyButton?.onClick.AddListener(LeaveToLobby);
             sendChatButton?.onClick.AddListener(SendPendingEmoji);
             nextLevelButton?.onClick.AddListener(RequestNextLevel);
@@ -369,7 +287,7 @@ namespace TradeSim.UI
             if (handoffLabel != null)
             {
                 string name = session.ActiveSeat == 0 ? "A" : "B";
-                handoffLabel.text = $"Ход игрока {name}\nПередайте устройство";
+                handoffLabel.text = string.Format(handoffTextFormat, name);
             }
 
             if (handoffPanel != null)
@@ -424,28 +342,23 @@ namespace TradeSim.UI
 
             SetupImageSlot(myOfferImage, PlayerNetworkState.Offer, localOffer, true);
             SetupImageSlot(partnerOfferImage, PlayerNetworkState.PartnerOffer, partnerOffer, false);
-            if (myOfferSlotBg != null)
-                myOfferSlotBg.color = UiFactory.SlotTan;
-            if (partnerOfferSlotBg != null)
-                partnerOfferSlotBg.color = UiFactory.SlotTan;
             SetOfferConfirmHighlight(myOfferConfirmHighlight, hasAnyOffer && localConfirmed);
             SetOfferConfirmHighlight(partnerOfferConfirmHighlight, hasAnyOffer && partnerConfirmed);
             RefreshConfirmButton(localConfirmed, hasAnyOffer);
 
-
             if (tradeStatusText != null)
             {
                 tradeStatusText.text =
-                    $"Ты: {(localConfirmed ? "OK" : "...")} [{localOffer}] | Партнёр: {(partnerConfirmed ? "OK" : "...")}";
+                    string.Format(tradeStatusFormat, localConfirmed ? confirmedText : waitingText, localOffer, partnerConfirmed ? confirmedText : waitingText);
             }
         }
 
-        static void SetOfferConfirmHighlight(Image highlight, bool confirmed)
+        void SetOfferConfirmHighlight(Image highlight, bool confirmed)
         {
             if (highlight == null)
                 return;
             highlight.enabled = confirmed;
-            highlight.color = confirmed ? OfferConfirmedGreen : Color.clear;
+            highlight.color = offerConfirmedColor;
         }
 
         void RefreshConfirmButton(bool localConfirmed, bool hasAnyOffer)
@@ -455,7 +368,7 @@ namespace TradeSim.UI
 
             confirmTradeButton.interactable = hasAnyOffer && !_confirmInFlight && !IsHandoffBlocking();
             if (confirmTradeLabel != null)
-                confirmTradeLabel.text = localConfirmed ? "Отменить" : "Подтвердить";
+                confirmTradeLabel.text = localConfirmed ? cancelConfirmText : confirmText;
         }
 
         void RefreshQuest()
@@ -476,9 +389,9 @@ namespace TradeSim.UI
                 slot.gameObject.SetActive(i < loadout.questItems.Count);
                 if (i >= loadout.questItems.Count) continue;
                 SetupSlot(slot, PlayerNetworkState.Quest + i, loadout.questItems[i]?.itemId, false);
-                slot.Icon.color = i < player.QuestSubmitted.Count && player.QuestSubmitted[i] ? Color.white : new Color(1,1,1,0.35f);
+                slot.Icon.color = i < player.QuestSubmitted.Count && player.QuestSubmitted[i] ? questSubmittedColor : questPendingColor;
             }
-            questStatusText.text = player.QuestComplete.Value ? "Задание выполнено" : "Перетащи нужный предмет в задание";
+            questStatusText.text = player.QuestComplete.Value ? questCompleteText : questPendingText;
         }
 
         void RefreshCraftVisuals()
@@ -528,7 +441,7 @@ namespace TradeSim.UI
             if (winPanel != null)
                 winPanel.SetActive(won);
             if (winText != null && won)
-                winText.text = session.HasNextLevel ? "Уровень пройден!" : "Игра пройдена!";
+                winText.text = session.HasNextLevel ? levelCompleteText : gameCompleteText;
             if (nextLevelButton != null)
             {
                 bool showNext = won && session != null && session.HasNextLevel &&
@@ -541,8 +454,6 @@ namespace TradeSim.UI
         {
             GameSession.Instance?.RequestNextLevelServerRpc();
         }
-
-
 
         void ConfirmTrade()
         {
@@ -565,8 +476,6 @@ namespace TradeSim.UI
                 confirmTradeButton.interactable = false;
             player.RequestConfirmTradeServerRpc(desired, session.TradeEpoch.Value);
         }
-
-
 
         void SelectEmoji(string emoji)
         {

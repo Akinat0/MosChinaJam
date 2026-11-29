@@ -14,13 +14,6 @@ namespace TradeSim.UI
 
         string _emoji;
 
-        public void Bind(Image iconImage, TMP_Text text, Button btn)
-        {
-            icon = iconImage;
-            label = text;
-            button = btn;
-        }
-
         public void Setup(string emoji, Action<string> onClick)
         {
             _emoji = emoji;
@@ -36,7 +29,6 @@ namespace TradeSim.UI
                 {
                     icon.enabled = true;
                     icon.sprite = sprite;
-                    icon.color = Color.white;
                     icon.preserveAspect = true;
                 }
 

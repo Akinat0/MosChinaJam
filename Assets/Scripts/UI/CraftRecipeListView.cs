@@ -11,8 +11,7 @@ namespace TradeSim.UI
         [SerializeField] ScrollRect scroll;
         ItemTooltipView _tooltip;
         bool _built;
-        public void Bind(RectTransform container, CraftRecipeRowView prefab, ScrollRect scrollRect)
-        { content = container; rowPrefab = prefab; scroll = scrollRect; }
+
         public void Initialize(ItemTooltipView tooltip)
         {
             if (_built) return;

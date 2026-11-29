@@ -389,3 +389,5 @@ MonoBehaviour:
   iconsRoot: {fileID: 7049795510503604001}
   label: {fileID: 6058260492192421059}
   emojiIconPrefab: {fileID: 1508134890451917945, guid: d682be002166c4af3a19fdde437f95ac, type: 3}
+  ownMessageColor: {r: 0.85, g: 0.95, b: 0.7, a: 1}
+  partnerMessageColor: {r: 0.95, g: 0.9, b: 0.75, a: 1}

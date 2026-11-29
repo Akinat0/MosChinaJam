@@ -11,7 +11,6 @@ namespace TradeSim.UI
         ItemDefinition _item;
         ItemTooltipView _tooltip;
         public ItemDefinition Item => _item;
-        public void Bind(UnityEngine.UI.Image image) => icon = image;
         public void Setup(ItemDefinition item, ItemTooltipView tooltip)
         {
             _tooltip?.Hide(this);

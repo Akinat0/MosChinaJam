@@ -23,18 +23,17 @@ namespace TradeSim.EditorTools
         const string PrefabPath = "Assets/Prefabs";
         const string ArtItems = "Assets/Art/Items";
 
-        [MenuItem("TradeSim/Bootstrap Project", false, 10)]
+        [MenuItem("TradeSim/Initialize Content And Network", false, 10)]
         public static void Bootstrap()
         {
             EnsureFolders();
             CreateAllContent();
             CreateEmojiAllowlist();
             RebuildNetworkPrefabs();
-            PrefabSceneBuilder.BuildAll();
             UpdateBuildSettings();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("TradeSim bootstrap complete. Use Lobby → «Вдвоём на одном ПК» for hotseat.");
+            Debug.Log("TradeSim content and network initialized. UI is edited in Assets/Prefabs/UI.");
         }
 
         [MenuItem("TradeSim/Rebuild Game Content", false, 12)]
@@ -158,6 +157,13 @@ namespace TradeSim.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
+        public static string Description(string id) => id switch
+        {
+            "orange" => "Сочный оранжевый фрукт.", "lemon" => "Кислый жёлтый фрукт.",
+            "box" => "Прочная коробка для сборки полезных вещей.", "screw" => "Металлический крепёж для сборки.",
+            "juicer" => "Инструмент для получения сока. Сохраняется после использования.",
+            "lemon_juice" => "Свежий сок из лимона.", "orange_juice" => "Свежий сок из апельсина.", _ => ""
+        };
         static ItemDefinition CreateItem(string id, string displayName, Color color, string tag = null)
         {
             string path = $"{ItemsPath}/Item_{id}.asset";
@@ -171,7 +177,7 @@ namespace TradeSim.EditorTools
 
             item.itemId = id;
             if (isNew) item.displayName = displayName;
-            if (string.IsNullOrEmpty(item.description)) item.description = ItemSlotPrefabUpgrade.Description(id);
+            if (string.IsNullOrEmpty(item.description)) item.description = Description(id);
             item.tag = tag ?? id;
             item.sprite = CreateColorSprite(id, color);
             EditorUtility.SetDirty(item);

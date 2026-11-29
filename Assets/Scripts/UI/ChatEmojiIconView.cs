@@ -10,12 +10,6 @@ namespace TradeSim.UI
         [SerializeField] Image icon;
         [SerializeField] TMP_Text fallbackLabel;
 
-        public void Bind(Image iconImage, TMP_Text label)
-        {
-            icon = iconImage;
-            fallbackLabel = label;
-        }
-
         public void SetEmoji(string emoji)
         {
             if (EmojiSprites.TryGet(emoji, out var sprite))
@@ -24,7 +18,6 @@ namespace TradeSim.UI
                 {
                     icon.enabled = true;
                     icon.sprite = sprite;
-                    icon.color = Color.white;
                     icon.preserveAspect = true;
                 }
 

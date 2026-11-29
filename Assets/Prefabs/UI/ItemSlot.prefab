@@ -125,6 +125,7 @@ MonoBehaviour:
   icon: {fileID: 7632114942823069655}
   drag: {fileID: 6207931164679386390}
   canvasGroup: {fileID: 903399644810273155}
+  occupiedOpacity: 0.35
 --- !u!1 &3892909275145901455
 GameObject:
   m_ObjectHideFlags: 0

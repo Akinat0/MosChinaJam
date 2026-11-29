@@ -11,7 +11,7 @@ namespace TradeSim.UI
         [SerializeField] TMP_Text description;
         RectTransform Rect => (RectTransform)transform;
         Component _owner;
-        public void Bind(TMP_Text nameText, TMP_Text body) { title = nameText; description = body; }
+
         public void Show(Component owner, string id)
         {
             if (!GameContent.TryGetItem(id, out var item)) return;

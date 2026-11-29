@@ -26,15 +26,6 @@ namespace TradeSim.UI
         bool _pointerDown;
         DragGhostView _ghost;
 
-        public void Bind(Image iconImage, DragGhostView ghost = null, Canvas canvas = null)
-        {
-            icon = iconImage;
-            if (ghost != null)
-                ghostPrefab = ghost;
-            if (canvas != null)
-                dragCanvas = canvas;
-        }
-
         public void SetDragCanvas(Canvas canvas)
         {
             dragCanvas = canvas;

@@ -8,8 +8,7 @@ namespace TradeSim.UI
         [SerializeField] RecipeItemIconView ingredientA;
         [SerializeField] RecipeItemIconView ingredientB;
         [SerializeField] RecipeItemIconView result;
-        public void Bind(RecipeItemIconView a, RecipeItemIconView b, RecipeItemIconView output)
-        { ingredientA = a; ingredientB = b; result = output; }
+
         public void Setup(CraftRecipe recipe, ItemTooltipView tooltip)
         {
             ingredientA.Setup(recipe.ingredients[0], tooltip);

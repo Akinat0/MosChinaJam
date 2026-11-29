@@ -10,12 +10,6 @@ namespace TradeSim.UI
 
         public RectTransform Rect => (RectTransform)transform;
 
-        public void Bind(Image iconImage, CanvasGroup group)
-        {
-            icon = iconImage;
-            canvasGroup = group;
-        }
-
         public void Setup(Sprite sprite, Color color)
         {
             if (icon == null)
@@ -27,7 +21,6 @@ namespace TradeSim.UI
             if (canvasGroup != null)
             {
                 canvasGroup.blocksRaycasts = false;
-                canvasGroup.alpha = 0.9f;
             }
         }
     }

@@ -32,27 +32,6 @@ namespace TradeSim.UI
         bool _hotseatSession;
         int _latencyMs;
 
-        public void Bind(
-            TMP_InputField joinInput,
-            TMP_Text status,
-            TMP_Text codeDisplay,
-            Button copyCode,
-            Button host,
-            Button join,
-            Button start,
-            string sceneName)
-        {
-            joinCodeInput = joinInput;
-            statusText = status;
-            joinCodeDisplay = codeDisplay;
-            copyCodeButton = copyCode;
-            hostButton = host;
-            joinButton = join;
-            startGameButton = start;
-            gameSceneName = sceneName;
-            Wire();
-        }
-
         void Awake()
         {
             Wire();
