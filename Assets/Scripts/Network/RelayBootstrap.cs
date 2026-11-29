@@ -16,6 +16,10 @@ namespace TradeSim.Network
 
         public string JoinCode { get; private set; } = string.Empty;
         public bool IsReady { get; private set; }
+        public int SimulatedLatencyMs { get; set; }
+
+        const ushort LocalPort = 7777;
+        const string LocalAddress = "127.0.0.1";
 
         void Awake()
         {
@@ -42,6 +46,7 @@ namespace TradeSim.Network
 
         public async Task<string> StartHostAsync(int maxConnections = 1)
         {
+            HotseatRuntime.Clear();
             await EnsureServicesAsync();
             NetworkPrefabCatalog.EnsureNetworkManager();
 
@@ -53,8 +58,8 @@ namespace TradeSim.Network
                 throw new InvalidOperationException("NetworkManager.Singleton is null");
 
             NetworkPrefabCatalog.WireTransport(nm);
-
             ConfigureTransportForRelay(nm, allocation);
+            ApplyLatencySimulator(nm);
 
             if (!nm.StartHost())
                 throw new InvalidOperationException("Failed to StartHost");
@@ -64,6 +69,7 @@ namespace TradeSim.Network
 
         public async Task StartClientAsync(string joinCode)
         {
+            HotseatRuntime.Clear();
             await EnsureServicesAsync();
             NetworkPrefabCatalog.EnsureNetworkManager();
 
@@ -75,9 +81,69 @@ namespace TradeSim.Network
                 throw new InvalidOperationException("NetworkManager.Singleton is null");
 
             ConfigureTransportForRelay(nm, allocation);
+            ApplyLatencySimulator(nm);
 
             if (!nm.StartClient())
                 throw new InvalidOperationException("Failed to StartClient");
+        }
+
+        public void StartHotseatHost()
+        {
+            HotseatRuntime.Enabled = true;
+            JoinCode = "HOTSEAT";
+            StartLocalHost();
+        }
+
+        public void StartLocalHost()
+        {
+            NetworkPrefabCatalog.EnsureNetworkManager();
+            NetworkManager nm = NetworkManager.Singleton;
+            if (nm == null)
+                throw new InvalidOperationException("NetworkManager.Singleton is null");
+            if (nm.IsListening)
+                throw new InvalidOperationException("NetworkManager already listening");
+
+            NetworkPrefabCatalog.WireTransport(nm);
+            var transport = RequireTransport(nm);
+            transport.UseWebSockets = false;
+            transport.SetConnectionData(LocalAddress, LocalPort);
+            ApplyLatencySimulator(nm);
+
+            if (!nm.StartHost())
+                throw new InvalidOperationException("Failed to StartHost (local)");
+        }
+
+        public void StartLocalClient(string address = LocalAddress, ushort port = LocalPort)
+        {
+            HotseatRuntime.Clear();
+            NetworkPrefabCatalog.EnsureNetworkManager();
+            NetworkManager nm = NetworkManager.Singleton;
+            if (nm == null)
+                throw new InvalidOperationException("NetworkManager.Singleton is null");
+            if (nm.IsListening)
+                throw new InvalidOperationException("NetworkManager already listening");
+
+            NetworkPrefabCatalog.WireTransport(nm);
+            var transport = RequireTransport(nm);
+            transport.UseWebSockets = false;
+            transport.SetConnectionData(string.IsNullOrEmpty(address) ? LocalAddress : address, port);
+            ApplyLatencySimulator(nm);
+
+            if (!nm.StartClient())
+                throw new InvalidOperationException("Failed to StartClient (local)");
+        }
+
+        void ApplyLatencySimulator(NetworkManager nm)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (SimulatedLatencyMs <= 0)
+                return;
+            var transport = nm.GetComponent<UnityTransport>();
+            if (transport == null)
+                return;
+            int jitter = Mathf.Max(1, SimulatedLatencyMs / 5);
+            transport.SetDebugSimulatorParameters(SimulatedLatencyMs, jitter, 0);
+#endif
         }
 
         static void ConfigureTransportForRelay(NetworkManager nm, Allocation allocation)

@@ -19,19 +19,28 @@ namespace TradeSim.Network
 
         public NetworkVariable<bool> LevelComplete = new();
         public NetworkVariable<int> LevelIndex = new();
-        public NetworkList<FixedString128Bytes> ChatLog = new();
+        public NetworkVariable<bool> HotseatMode = new();
+        public NetworkVariable<ushort> TradeEpoch = new();
+        public NetworkList<FixedString512Bytes> ChatLog = new();
 
         public LevelDefinition Level => level;
         public ItemDatabase Items => itemDatabase;
         public EmojiAllowlist Emojis => emojiAllowlist;
         public int CurrentLevelIndex => LevelIndex.Value;
+        public bool IsHotseat => HotseatMode.Value;
+        public int ActiveSeat { get; private set; }
 
         public static event Action ChatUpdated;
         public static event Action WinStateChanged;
         public static event Action TradeStateChanged;
         public static event Action LevelChanged;
+        public static event Action ActiveSeatChanged;
 
-        readonly Dictionary<ulong, PlayerNetworkState> _players = new();
+        readonly List<PlayerNetworkState> _players = new();
+        PlayerNetworkState _hotseatSeatB;
+        bool _hotseatSeatBSpawned;
+
+        public const int MaxChatEmojis = 10;
 
         void Awake()
         {
@@ -63,17 +72,27 @@ namespace TradeSim.Network
 
             if (IsServer)
             {
+                if (HotseatRuntime.Enabled)
+                    HotseatMode.Value = true;
+
                 foreach (PlayerNetworkState player in EnumerateConnectedPlayers())
                 {
+                    if (IsHotseat)
+                        player.ServerSetSeat(0);
                     RegisterPlayer(player);
                     player.ServerEnsureInventoryInitialized();
                 }
+
+                if (IsHotseat)
+                    ServerEnsureHotseatSeatB();
             }
 
+            ActiveSeat = 0;
             ChatUpdated?.Invoke();
             WinStateChanged?.Invoke();
             TradeStateChanged?.Invoke();
             LevelChanged?.Invoke();
+            ActiveSeatChanged?.Invoke();
         }
 
         public override void OnDestroy()
@@ -99,6 +118,13 @@ namespace TradeSim.Network
 
         public bool HasNextLevel => GameContent.GetLevel(LevelIndex.Value + 1) != null;
 
+        public void ServerBumpTradeEpoch()
+        {
+            if (!IsServer)
+                return;
+            TradeEpoch.Value++;
+        }
+
         public void ServerAdvanceLevel()
         {
             if (!IsServer)
@@ -112,6 +138,7 @@ namespace TradeSim.Network
             LevelComplete.Value = false;
             level = def;
             LevelIndex.Value = next;
+            ServerBumpTradeEpoch();
 
             foreach (PlayerNetworkState player in AllPlayers())
                 player.ServerResetForLevel();
@@ -130,25 +157,81 @@ namespace TradeSim.Network
             ServerAdvanceLevel();
         }
 
+        public void ServerEnsureHotseatSeatB()
+        {
+            if (!IsServer || !IsHotseat || _hotseatSeatBSpawned)
+                return;
+
+            GameObject prefab = NetworkPrefabCatalog.PlayerPrefab;
+            if (prefab == null)
+            {
+                Debug.LogError("Hotseat: PlayerNetwork prefab missing");
+                return;
+            }
+
+            NetworkPrefabCatalog.RegisterAll(NetworkManager.Singleton);
+            GameObject instance = Instantiate(prefab);
+            instance.name = "PlayerNetwork_SeatB";
+            var net = instance.GetComponent<NetworkObject>();
+            net.SpawnWithOwnership(NetworkManager.ServerClientId);
+            var state = instance.GetComponent<PlayerNetworkState>();
+            state.ServerSetSeat(1);
+            state.ServerResetForLevel();
+            _hotseatSeatB = state;
+            _hotseatSeatBSpawned = true;
+            RegisterPlayer(state);
+        }
+
+        public void SetActiveSeat(int seat)
+        {
+            int next = seat < 0 ? 0 : seat > 1 ? 1 : seat;
+            if (ActiveSeat == next)
+                return;
+            ActiveSeat = next;
+            ActiveSeatChanged?.Invoke();
+            TradeStateChanged?.Invoke();
+        }
+
+        public void PassHotseatTurn()
+        {
+            if (!IsHotseat)
+                return;
+            SetActiveSeat(1 - ActiveSeat);
+        }
+
         public void RegisterPlayer(PlayerNetworkState player)
         {
-            _players[player.OwnerClientId] = player;
+            if (player == null)
+                return;
+            if (!_players.Contains(player))
+                _players.Add(player);
         }
 
         public void UnregisterPlayer(PlayerNetworkState player)
         {
-            _players.Remove(player.OwnerClientId);
+            _players.Remove(player);
+            if (_hotseatSeatB == player)
+            {
+                _hotseatSeatB = null;
+                _hotseatSeatBSpawned = false;
+            }
         }
 
         public PlayerNetworkState GetLocalPlayer()
         {
+            if (IsHotseat)
+                return GetPlayerBySeat((byte)ActiveSeat);
+
             if (NetworkManager.Singleton == null)
                 return null;
-            return FindPlayer(NetworkManager.Singleton.LocalClientId);
+            return FindPlayerByClientId(NetworkManager.Singleton.LocalClientId);
         }
 
         public PlayerNetworkState GetPartner()
         {
+            if (IsHotseat)
+                return GetPlayerBySeat((byte)(1 - ActiveSeat));
+
             if (NetworkManager.Singleton == null)
                 return null;
             ulong localId = NetworkManager.Singleton.LocalClientId;
@@ -161,14 +244,21 @@ namespace TradeSim.Network
             return null;
         }
 
-        public PlayerNetworkState FindPlayer(ulong clientId)
+        public PlayerNetworkState GetPlayerBySeat(byte seat)
         {
-            if (_players.TryGetValue(clientId, out var cached) && cached != null)
-                return cached;
-
-            foreach (PlayerNetworkState player in EnumerateConnectedPlayers())
+            foreach (PlayerNetworkState player in AllPlayers())
             {
-                _players[player.OwnerClientId] = player;
+                if (player.SeatIndex.Value == seat)
+                    return player;
+            }
+
+            return null;
+        }
+
+        public PlayerNetworkState FindPlayerByClientId(ulong clientId)
+        {
+            foreach (PlayerNetworkState player in AllPlayers())
+            {
                 if (player.OwnerClientId == clientId)
                     return player;
             }
@@ -178,11 +268,22 @@ namespace TradeSim.Network
 
         IEnumerable<PlayerNetworkState> AllPlayers()
         {
+            var seen = new HashSet<PlayerNetworkState>();
             foreach (PlayerNetworkState player in EnumerateConnectedPlayers())
             {
-                _players[player.OwnerClientId] = player;
-                yield return player;
+                if (seen.Add(player))
+                    yield return player;
             }
+
+            for (int i = 0; i < _players.Count; i++)
+            {
+                PlayerNetworkState player = _players[i];
+                if (player != null && seen.Add(player))
+                    yield return player;
+            }
+
+            if (_hotseatSeatB != null && seen.Add(_hotseatSeatB))
+                yield return _hotseatSeatB;
         }
 
         static IEnumerable<PlayerNetworkState> EnumerateConnectedPlayers()
@@ -214,80 +315,84 @@ namespace TradeSim.Network
                 player.TradeConfirmed.Value = false;
         }
 
+        public bool ServerHasAnyOffer()
+        {
+            foreach (PlayerNetworkState player in AllPlayers())
+            {
+                if (!string.IsNullOrEmpty(ItemIds.Normalize(player.OfferedItemId.Value)))
+                    return true;
+            }
+
+            return false;
+        }
+
         public void ServerTryExecuteTrade()
         {
             if (!IsServer || level == null)
                 return;
 
-            PlayerNetworkState host = FindPlayer(NetworkManager.ServerClientId);
-            PlayerNetworkState client = null;
-            foreach (var player in AllPlayers())
-            {
-                if (player.OwnerClientId != NetworkManager.ServerClientId)
-                {
-                    client = player;
-                    break;
-                }
-            }
+            PlayerNetworkState seatA = GetPlayerBySeat(0);
+            PlayerNetworkState seatB = GetPlayerBySeat(1);
 
-            if (host == null || client == null)
+            if (seatA == null || seatB == null)
                 return;
 
-            string hostOffer = ItemIds.Normalize(host.OfferedItemId.Value);
-            string clientOffer = ItemIds.Normalize(client.OfferedItemId.Value);
-            bool hostGives = !string.IsNullOrEmpty(hostOffer);
-            bool clientGives = !string.IsNullOrEmpty(clientOffer);
+            string offerA = ItemIds.Normalize(seatA.OfferedItemId.Value);
+            string offerB = ItemIds.Normalize(seatB.OfferedItemId.Value);
+            bool aGives = !string.IsNullOrEmpty(offerA);
+            bool bGives = !string.IsNullOrEmpty(offerB);
 
-            if (!hostGives && !clientGives)
+            if (!aGives && !bGives)
                 return;
 
-            bool oneSided = hostGives ^ clientGives;
+            bool oneSided = aGives ^ bGives;
             if (oneSided && !level.allowOneSidedTrade)
                 return;
 
-            if (!host.TradeConfirmed.Value || !client.TradeConfirmed.Value)
+            if (!seatA.TradeConfirmed.Value || !seatB.TradeConfirmed.Value)
                 return;
 
-            if (hostGives && !host.ServerHasItem(hostOffer))
+            if (aGives && !seatA.ServerHasItem(offerA))
                 return;
-            if (clientGives && !client.ServerHasItem(clientOffer))
-                return;
-
-            if (hostGives && !clientGives && client.ServerFindEmptySlot() < 0)
-                return;
-            if (clientGives && !hostGives && host.ServerFindEmptySlot() < 0)
+            if (bGives && !seatB.ServerHasItem(offerB))
                 return;
 
-            if (hostGives)
-                host.ServerRemoveItem(hostOffer);
-            if (clientGives)
-                client.ServerRemoveItem(clientOffer);
+            if (aGives && !bGives && seatB.ServerFindEmptySlot() < 0)
+                return;
+            if (bGives && !aGives && seatA.ServerFindEmptySlot() < 0)
+                return;
+
+            if (aGives)
+                seatA.ServerRemoveItem(offerA);
+            if (bGives)
+                seatB.ServerRemoveItem(offerB);
 
             bool ok = true;
-            if (hostGives)
-                ok &= client.ServerTryAddItem(hostOffer);
-            if (ok && clientGives)
-                ok &= host.ServerTryAddItem(clientOffer);
+            if (aGives)
+                ok &= seatB.ServerTryAddItem(offerA);
+            if (ok && bGives)
+                ok &= seatA.ServerTryAddItem(offerB);
 
             if (!ok)
             {
-                if (hostGives)
-                    host.ServerTryAddItem(hostOffer);
-                if (clientGives)
-                    client.ServerTryAddItem(clientOffer);
-                if (hostGives)
-                    client.ServerRemoveItem(hostOffer);
-                if (clientGives)
-                    host.ServerRemoveItem(clientOffer);
+                if (aGives)
+                    seatA.ServerTryAddItem(offerA);
+                if (bGives)
+                    seatB.ServerTryAddItem(offerB);
+                if (aGives)
+                    seatB.ServerRemoveItem(offerA);
+                if (bGives)
+                    seatA.ServerRemoveItem(offerB);
                 return;
             }
 
-            host.OfferedItemId.Value = default;
-            client.OfferedItemId.Value = default;
-            host.TradeConfirmed.Value = false;
-            client.TradeConfirmed.Value = false;
-            host.RefreshQuestServer();
-            client.RefreshQuestServer();
+            seatA.OfferedItemId.Value = default;
+            seatB.OfferedItemId.Value = default;
+            seatA.TradeConfirmed.Value = false;
+            seatB.TradeConfirmed.Value = false;
+            ServerBumpTradeEpoch();
+            seatA.RefreshQuestServer();
+            seatB.RefreshQuestServer();
             NotifyTradeClientsClientRpc();
         }
 
@@ -306,9 +411,11 @@ namespace TradeSim.Network
                 return;
 
             string[] parts = emojiPayload.Split('|');
-            var valid = new System.Collections.Generic.List<string>(parts.Length);
+            var valid = new List<string>(parts.Length);
             for (int i = 0; i < parts.Length; i++)
             {
+                if (valid.Count >= MaxChatEmojis)
+                    break;
                 string emoji = parts[i];
                 if (string.IsNullOrEmpty(emoji))
                     continue;
@@ -321,7 +428,7 @@ namespace TradeSim.Network
                 return;
 
             string payload = string.Join("|", valid);
-            ChatLog.Add(new FixedString128Bytes($"{senderId}:{payload}"));
+            ChatLog.Add(new FixedString512Bytes($"{senderId}:{payload}"));
             while (ChatLog.Count > 50)
                 ChatLog.RemoveAt(0);
         }

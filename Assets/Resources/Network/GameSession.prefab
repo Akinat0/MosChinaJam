@@ -73,7 +73,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Network.GameSession
   ShowTopMostFoldoutHeaderGroup: 1
-  level: {fileID: 11400000, guid: 7a2b3269ede8e468eba96f22dbc7e0ef, type: 2}
+  level: {fileID: 11400000, guid: e1e60a6357c1d4836a86048ef2c12643, type: 2}
   itemDatabase: {fileID: 11400000, guid: 7b18282a2e715414ba86aaefc97bd6cb, type: 2}
   emojiAllowlist: {fileID: 11400000, guid: 5c591d810658f4af09dcb2d3e1f61d6e, type: 2}
   LevelComplete:
@@ -82,6 +82,16 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
   LevelIndex:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  HotseatMode:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  TradeEpoch:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0

@@ -18,10 +18,19 @@ namespace TradeSim.UI
         [SerializeField] Button hostButton;
         [SerializeField] Button joinButton;
         [SerializeField] Button startGameButton;
+        [SerializeField] Button hotseatButton;
+        [SerializeField] Button localHostButton;
+        [SerializeField] Button localJoinButton;
+        [SerializeField] Button latency0Button;
+        [SerializeField] Button latency100Button;
+        [SerializeField] Button latency250Button;
+        [SerializeField] TMP_Text latencyLabel;
         [SerializeField] string gameSceneName = "Game";
 
         bool _busy;
         bool _bound;
+        bool _hotseatSession;
+        int _latencyMs;
 
         public void Bind(
             TMP_InputField joinInput,
@@ -60,7 +69,66 @@ namespace TradeSim.UI
             startGameButton.interactable = false;
             if (copyCodeButton != null)
                 copyCodeButton.onClick.AddListener(CopyJoinCode);
-            SetStatus("Готово. Создай комнату или введи код.");
+            if (hotseatButton != null)
+                hotseatButton.onClick.AddListener(StartHotseat);
+            if (localHostButton != null)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                localHostButton.onClick.AddListener(StartLocalHost);
+                localHostButton.gameObject.SetActive(true);
+#else
+                localHostButton.gameObject.SetActive(false);
+#endif
+            }
+
+            if (localJoinButton != null)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                localJoinButton.onClick.AddListener(StartLocalJoin);
+                localJoinButton.gameObject.SetActive(true);
+#else
+                localJoinButton.gameObject.SetActive(false);
+#endif
+            }
+
+            WireLatencyButtons();
+            SetStatus("Готово. Создай комнату, hotseat или введи код.");
+            RefreshLatencyLabel();
+        }
+
+        void WireLatencyButtons()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (latency0Button != null)
+                latency0Button.onClick.AddListener(() => SetLatency(0));
+            if (latency100Button != null)
+                latency100Button.onClick.AddListener(() => SetLatency(100));
+            if (latency250Button != null)
+                latency250Button.onClick.AddListener(() => SetLatency(250));
+#else
+            if (latency0Button != null)
+                latency0Button.gameObject.SetActive(false);
+            if (latency100Button != null)
+                latency100Button.gameObject.SetActive(false);
+            if (latency250Button != null)
+                latency250Button.gameObject.SetActive(false);
+            if (latencyLabel != null)
+                latencyLabel.gameObject.SetActive(false);
+#endif
+        }
+
+        void SetLatency(int ms)
+        {
+            _latencyMs = ms;
+            if (RelayBootstrap.Instance != null)
+                RelayBootstrap.Instance.SimulatedLatencyMs = ms;
+            RefreshLatencyLabel();
+        }
+
+        void RefreshLatencyLabel()
+        {
+            if (latencyLabel != null)
+                latencyLabel.text = $"Ping sim: {_latencyMs} ms";
         }
 
         void CopyJoinCode()
@@ -103,15 +171,18 @@ namespace TradeSim.UI
         void OnClientConnected(ulong clientId)
         {
             RefreshStartButton();
-            if (NetworkManager.Singleton.IsHost)
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost)
                 SetStatus($"Игроков: {NetworkManager.Singleton.ConnectedClientsIds.Count}/2");
         }
 
         void RefreshStartButton()
         {
-            bool canStart = NetworkManager.Singleton != null
-                            && NetworkManager.Singleton.IsHost
-                            && NetworkManager.Singleton.ConnectedClientsIds.Count >= 2;
+            if (startGameButton == null || NetworkManager.Singleton == null)
+                return;
+
+            bool isHost = NetworkManager.Singleton.IsHost;
+            int count = NetworkManager.Singleton.ConnectedClientsIds.Count;
+            bool canStart = isHost && (_hotseatSession ? count >= 1 : count >= 2);
             startGameButton.interactable = canStart;
         }
 
@@ -120,10 +191,12 @@ namespace TradeSim.UI
             if (_busy)
                 return;
             _busy = true;
-            hostButton.interactable = false;
-            joinButton.interactable = false;
+            _hotseatSession = false;
+            HotseatRuntime.Clear();
+            SetButtonsInteractable(false);
             try
             {
+                ApplyLatencyToBootstrap();
                 SetStatus("Создаю Relay allocation...");
                 string code = await RelayBootstrap.Instance.StartHostAsync(1);
                 joinCodeDisplay.text = code;
@@ -133,8 +206,7 @@ namespace TradeSim.UI
             catch (Exception ex)
             {
                 SetStatus($"Ошибка host: {ex.Message}");
-                hostButton.interactable = true;
-                joinButton.interactable = true;
+                SetButtonsInteractable(true);
                 throw;
             }
             finally
@@ -155,10 +227,12 @@ namespace TradeSim.UI
             }
 
             _busy = true;
-            hostButton.interactable = false;
-            joinButton.interactable = false;
+            _hotseatSession = false;
+            HotseatRuntime.Clear();
+            SetButtonsInteractable(false);
             try
             {
+                ApplyLatencyToBootstrap();
                 SetStatus($"Подключаюсь к {code}...");
                 await RelayBootstrap.Instance.StartClientAsync(code);
                 joinCodeDisplay.text = code;
@@ -167,8 +241,7 @@ namespace TradeSim.UI
             catch (Exception ex)
             {
                 SetStatus($"Ошибка join: {ex.Message}");
-                hostButton.interactable = true;
-                joinButton.interactable = true;
+                SetButtonsInteractable(true);
                 throw;
             }
             finally
@@ -177,11 +250,114 @@ namespace TradeSim.UI
             }
         }
 
+        void StartHotseat()
+        {
+            if (_busy)
+                return;
+            _busy = true;
+            try
+            {
+                ApplyLatencyToBootstrap();
+                SetButtonsInteractable(false);
+                RelayBootstrap.Instance.StartHotseatHost();
+                _hotseatSession = true;
+                joinCodeDisplay.text = "HOTSEAT";
+                SetStatus("Hotseat готов. Нажми «Старт игры».");
+                RefreshStartButton();
+            }
+            catch (Exception ex)
+            {
+                SetStatus($"Ошибка hotseat: {ex.Message}");
+                SetButtonsInteractable(true);
+                HotseatRuntime.Clear();
+                _hotseatSession = false;
+            }
+            finally
+            {
+                _busy = false;
+            }
+        }
+
+        void StartLocalHost()
+        {
+            if (_busy)
+                return;
+            _busy = true;
+            try
+            {
+                HotseatRuntime.Clear();
+                _hotseatSession = false;
+                ApplyLatencyToBootstrap();
+                SetButtonsInteractable(false);
+                RelayBootstrap.Instance.StartLocalHost();
+                joinCodeDisplay.text = "LOCAL";
+                SetStatus("Local host 127.0.0.1:7777. Ждём второго клиента.");
+                RefreshStartButton();
+            }
+            catch (Exception ex)
+            {
+                SetStatus($"Ошибка local host: {ex.Message}");
+                SetButtonsInteractable(true);
+            }
+            finally
+            {
+                _busy = false;
+            }
+        }
+
+        void StartLocalJoin()
+        {
+            if (_busy)
+                return;
+            _busy = true;
+            try
+            {
+                HotseatRuntime.Clear();
+                _hotseatSession = false;
+                ApplyLatencyToBootstrap();
+                SetButtonsInteractable(false);
+                RelayBootstrap.Instance.StartLocalClient();
+                joinCodeDisplay.text = "LOCAL";
+                SetStatus("Local client подключён. Ждём старта от хоста.");
+            }
+            catch (Exception ex)
+            {
+                SetStatus($"Ошибка local join: {ex.Message}");
+                SetButtonsInteractable(true);
+            }
+            finally
+            {
+                _busy = false;
+            }
+        }
+
+        void ApplyLatencyToBootstrap()
+        {
+            if (RelayBootstrap.Instance != null)
+                RelayBootstrap.Instance.SimulatedLatencyMs = _latencyMs;
+        }
+
+        void SetButtonsInteractable(bool value)
+        {
+            if (hostButton != null)
+                hostButton.interactable = value;
+            if (joinButton != null)
+                joinButton.interactable = value;
+            if (hotseatButton != null)
+                hotseatButton.interactable = value;
+            if (localHostButton != null)
+                localHostButton.interactable = value;
+            if (localJoinButton != null)
+                localJoinButton.interactable = value;
+        }
+
         void StartGame()
         {
             if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsHost)
                 return;
-            if (NetworkManager.Singleton.ConnectedClientsIds.Count < 2)
+
+            int needed = _hotseatSession || HotseatRuntime.Enabled ? 1 : 2;
+            if (NetworkManager.Singleton.ConnectedClientsIds.Count < needed)
                 return;
 
             NetworkManager.Singleton.SceneManager.LoadScene(gameSceneName, LoadSceneMode.Single);

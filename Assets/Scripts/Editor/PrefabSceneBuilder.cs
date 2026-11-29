@@ -21,7 +21,7 @@ namespace TradeSim.EditorTools
         const string SceneLobby = "Assets/Scenes/Lobby.unity";
         const string SceneGame = "Assets/Scenes/Game.unity";
 
-        [MenuItem("TradeSim/Build Prefabs And Wire Scenes")]
+        [MenuItem("TradeSim/Build Prefabs And Wire Scenes", false, 14)]
         public static void BuildAll()
         {
             EnsureFolders();
@@ -72,7 +72,7 @@ namespace TradeSim.EditorTools
             PrefabUtility.SavePrefabAsset(go);
         }
 
-        [MenuItem("TradeSim/Validate Prefab References")]
+        [MenuItem("TradeSim/Validate Prefab References", false, 15)]
         public static void ValidateMenu()
         {
             EditorUtility.DisplayDialog("TradeSim Validate", ValidateAll(), "OK");
@@ -268,8 +268,10 @@ namespace TradeSim.EditorTools
             var root = new GameObject("EmojiButton", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement), typeof(EmojiButtonView));
             root.GetComponent<Image>().color = UiFactory.SlotTan;
             var le = root.GetComponent<LayoutElement>();
-            le.preferredWidth = 64;
-            le.preferredHeight = 64;
+            le.preferredWidth = 44;
+            le.preferredHeight = 44;
+            le.minWidth = 44;
+            le.minHeight = 44;
 
             var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
             iconGo.transform.SetParent(root.transform, false);
@@ -337,10 +339,18 @@ namespace TradeSim.EditorTools
             UiFactory.SetAnchors(title.rectTransform, new Vector2(0.2f, 0.8f), new Vector2(0.8f, 0.95f), Vector2.zero, Vector2.zero);
 
             var hostBtn = UiFactory.CreateButton("HostButton", canvasGo.transform, "Создать комнату");
-            UiFactory.SetAnchors(hostBtn.GetComponent<RectTransform>(), new Vector2(0.35f, 0.62f), new Vector2(0.65f, 0.70f), Vector2.zero, Vector2.zero);
+            UiFactory.SetAnchors(hostBtn.GetComponent<RectTransform>(), new Vector2(0.35f, 0.72f), new Vector2(0.65f, 0.80f), Vector2.zero, Vector2.zero);
+
+            var hotseatBtn = UiFactory.CreateButton("HotseatButton", canvasGo.transform, "Вдвоём на одном ПК");
+            UiFactory.SetAnchors(hotseatBtn.GetComponent<RectTransform>(), new Vector2(0.35f, 0.63f), new Vector2(0.65f, 0.71f), Vector2.zero, Vector2.zero);
+
+            var localHostBtn = UiFactory.CreateButton("LocalHostButton", canvasGo.transform, "Local Host");
+            UiFactory.SetAnchors(localHostBtn.GetComponent<RectTransform>(), new Vector2(0.18f, 0.54f), new Vector2(0.48f, 0.61f), Vector2.zero, Vector2.zero);
+            var localJoinBtn = UiFactory.CreateButton("LocalJoinButton", canvasGo.transform, "Local Join");
+            UiFactory.SetAnchors(localJoinBtn.GetComponent<RectTransform>(), new Vector2(0.52f, 0.54f), new Vector2(0.82f, 0.61f), Vector2.zero, Vector2.zero);
 
             var inputGo = UiFactory.CreatePanel("JoinInput", canvasGo.transform, Color.white);
-            UiFactory.SetAnchors(inputGo.rectTransform, new Vector2(0.35f, 0.52f), new Vector2(0.65f, 0.60f), Vector2.zero, Vector2.zero);
+            UiFactory.SetAnchors(inputGo.rectTransform, new Vector2(0.35f, 0.45f), new Vector2(0.65f, 0.53f), Vector2.zero, Vector2.zero);
             var input = inputGo.gameObject.AddComponent<TMP_InputField>();
             var inputText = UiFactory.CreateText("Text", inputGo.transform, "", 28f);
             inputText.alignment = TextAlignmentOptions.Center;
@@ -354,13 +364,13 @@ namespace TradeSim.EditorTools
             input.placeholder = placeholder;
 
             var joinBtn = UiFactory.CreateButton("JoinButton", canvasGo.transform, "Войти");
-            UiFactory.SetAnchors(joinBtn.GetComponent<RectTransform>(), new Vector2(0.35f, 0.42f), new Vector2(0.65f, 0.50f), Vector2.zero, Vector2.zero);
+            UiFactory.SetAnchors(joinBtn.GetComponent<RectTransform>(), new Vector2(0.35f, 0.36f), new Vector2(0.65f, 0.44f), Vector2.zero, Vector2.zero);
 
             var startBtn = UiFactory.CreateButton("StartButton", canvasGo.transform, "Старт игры");
-            UiFactory.SetAnchors(startBtn.GetComponent<RectTransform>(), new Vector2(0.35f, 0.30f), new Vector2(0.65f, 0.38f), Vector2.zero, Vector2.zero);
+            UiFactory.SetAnchors(startBtn.GetComponent<RectTransform>(), new Vector2(0.35f, 0.27f), new Vector2(0.65f, 0.35f), Vector2.zero, Vector2.zero);
 
             var codeBg = UiFactory.CreatePanel("JoinCodeDisplay", canvasGo.transform, UiFactory.SlotTan);
-            UiFactory.SetAnchors(codeBg.rectTransform, new Vector2(0.2f, 0.20f), new Vector2(0.8f, 0.28f), Vector2.zero, Vector2.zero);
+            UiFactory.SetAnchors(codeBg.rectTransform, new Vector2(0.2f, 0.18f), new Vector2(0.8f, 0.26f), Vector2.zero, Vector2.zero);
             var copyCodeBtn = codeBg.gameObject.AddComponent<Button>();
             copyCodeBtn.targetGraphic = codeBg;
             copyCodeBtn.transition = Selectable.Transition.None;
@@ -368,8 +378,17 @@ namespace TradeSim.EditorTools
             codeDisplay.raycastTarget = false;
             UiFactory.Stretch(codeDisplay.rectTransform, 4f);
 
-            var status = UiFactory.CreateText("Status", canvasGo.transform, "", 24f);
-            UiFactory.SetAnchors(status.rectTransform, new Vector2(0.1f, 0.08f), new Vector2(0.9f, 0.18f), Vector2.zero, Vector2.zero);
+            var latencyLabel = UiFactory.CreateText("LatencyLabel", canvasGo.transform, "Ping sim: 0 ms", 18f);
+            UiFactory.SetAnchors(latencyLabel.rectTransform, new Vector2(0.1f, 0.12f), new Vector2(0.4f, 0.17f), Vector2.zero, Vector2.zero);
+            var latency0 = UiFactory.CreateButton("Latency0", canvasGo.transform, "0");
+            UiFactory.SetAnchors(latency0.GetComponent<RectTransform>(), new Vector2(0.42f, 0.12f), new Vector2(0.52f, 0.17f), Vector2.zero, Vector2.zero);
+            var latency100 = UiFactory.CreateButton("Latency100", canvasGo.transform, "100");
+            UiFactory.SetAnchors(latency100.GetComponent<RectTransform>(), new Vector2(0.54f, 0.12f), new Vector2(0.66f, 0.17f), Vector2.zero, Vector2.zero);
+            var latency250 = UiFactory.CreateButton("Latency250", canvasGo.transform, "250");
+            UiFactory.SetAnchors(latency250.GetComponent<RectTransform>(), new Vector2(0.68f, 0.12f), new Vector2(0.80f, 0.17f), Vector2.zero, Vector2.zero);
+
+            var status = UiFactory.CreateText("Status", canvasGo.transform, "", 22f);
+            UiFactory.SetAnchors(status.rectTransform, new Vector2(0.1f, 0.02f), new Vector2(0.9f, 0.11f), Vector2.zero, Vector2.zero);
 
             var lobby = canvasGo.GetComponent<LobbyUI>();
             var lobbySo = new SerializedObject(lobby);
@@ -380,6 +399,13 @@ namespace TradeSim.EditorTools
             lobbySo.FindProperty("hostButton").objectReferenceValue = hostBtn;
             lobbySo.FindProperty("joinButton").objectReferenceValue = joinBtn;
             lobbySo.FindProperty("startGameButton").objectReferenceValue = startBtn;
+            lobbySo.FindProperty("hotseatButton").objectReferenceValue = hotseatBtn;
+            lobbySo.FindProperty("localHostButton").objectReferenceValue = localHostBtn;
+            lobbySo.FindProperty("localJoinButton").objectReferenceValue = localJoinBtn;
+            lobbySo.FindProperty("latency0Button").objectReferenceValue = latency0;
+            lobbySo.FindProperty("latency100Button").objectReferenceValue = latency100;
+            lobbySo.FindProperty("latency250Button").objectReferenceValue = latency250;
+            lobbySo.FindProperty("latencyLabel").objectReferenceValue = latencyLabel;
             lobbySo.FindProperty("gameSceneName").stringValue = "Game";
             lobbySo.ApplyModifiedPropertiesWithoutUndo();
 
@@ -503,11 +529,27 @@ namespace TradeSim.EditorTools
             composeIconsLayout.childControlWidth = true;
             composeIconsLayout.childControlHeight = true;
 
-            var sendChatBtn = UiFactory.CreateButton("SendChatButton", composeBg.transform, "Отправить");
+            var composeButtons = new GameObject("ComposeButtons", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(LayoutElement));
+            composeButtons.transform.SetParent(composeBg.transform, false);
+            var composeButtonsLe = composeButtons.GetComponent<LayoutElement>();
+            composeButtonsLe.flexibleWidth = 1f;
+            composeButtonsLe.preferredHeight = 40f;
+            composeButtonsLe.minHeight = 40f;
+            var composeButtonsLayout = composeButtons.GetComponent<HorizontalLayoutGroup>();
+            composeButtonsLayout.spacing = 8f;
+            composeButtonsLayout.childForceExpandWidth = true;
+            composeButtonsLayout.childForceExpandHeight = true;
+            composeButtonsLayout.childControlWidth = true;
+            composeButtonsLayout.childControlHeight = true;
+
+            var backspaceBtn = UiFactory.CreateButton("ChatBackspace", composeButtons.transform, "←");
+            var backspaceLe = backspaceBtn.gameObject.AddComponent<LayoutElement>();
+            backspaceLe.flexibleWidth = 0.35f;
+            backspaceLe.preferredHeight = 40f;
+            var sendChatBtn = UiFactory.CreateButton("SendChatButton", composeButtons.transform, "Отправить");
             var sendLe = sendChatBtn.gameObject.AddComponent<LayoutElement>();
-            sendLe.flexibleWidth = 1f;
+            sendLe.flexibleWidth = 0.65f;
             sendLe.preferredHeight = 40f;
-            sendLe.minHeight = 40f;
 
             var emojiScroll = UiFactory.CreateScroll("EmojiScroll", right.transform, out var emojiContent, verticalLayout: false);
             UiFactory.SetAnchors(emojiScroll.GetComponent<RectTransform>(), new Vector2(0.06f, 0.02f), new Vector2(0.94f, 0.26f), Vector2.zero, Vector2.zero);
@@ -516,12 +558,14 @@ namespace TradeSim.EditorTools
             emojiScroll.movementType = ScrollRect.MovementType.Clamped;
             emojiScroll.scrollSensitivity = 30f;
             var emojiGrid = emojiContent.gameObject.AddComponent<GridLayoutGroup>();
-            emojiGrid.cellSize = new Vector2(56, 56);
-            emojiGrid.spacing = new Vector2(6, 6);
+            emojiGrid.cellSize = new Vector2(44, 44);
+            emojiGrid.spacing = new Vector2(4, 4);
             emojiGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            emojiGrid.constraintCount = 4;
-            emojiGrid.padding = new RectOffset(8, 8, 8, 8);
-            emojiGrid.childAlignment = TextAnchor.UpperCenter;
+            emojiGrid.constraintCount = 7;
+            emojiGrid.padding = new RectOffset(6, 6, 6, 6);
+            emojiGrid.childAlignment = TextAnchor.UpperLeft;
+            emojiGrid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            emojiGrid.startAxis = GridLayoutGroup.Axis.Horizontal;
             emojiContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var winPanel = UiFactory.CreatePanel("WinPanel", canvasGo.transform, new Color(0f, 0f, 0f, 0.65f));
@@ -535,6 +579,18 @@ namespace TradeSim.EditorTools
 
             var leaveBtn = UiFactory.CreateButton("LeaveToLobby", canvasGo.transform, "В лобби");
             UiFactory.SetAnchors(leaveBtn.GetComponent<RectTransform>(), new Vector2(0.02f, 0.94f), new Vector2(0.14f, 0.99f), Vector2.zero, Vector2.zero);
+
+            var passTurnBtn = UiFactory.CreateButton("PassTurn", canvasGo.transform, "Передать ход");
+            UiFactory.SetAnchors(passTurnBtn.GetComponent<RectTransform>(), new Vector2(0.36f, 0.94f), new Vector2(0.64f, 0.99f), Vector2.zero, Vector2.zero);
+            passTurnBtn.gameObject.SetActive(false);
+
+            var handoffPanel = UiFactory.CreatePanel("HandoffPanel", canvasGo.transform, new Color(0f, 0f, 0f, 0.82f));
+            UiFactory.Stretch(handoffPanel.rectTransform);
+            handoffPanel.gameObject.SetActive(false);
+            var handoffLabel = UiFactory.CreateText("HandoffLabel", handoffPanel.transform, "Ход игрока B\nПередайте устройство", 42f);
+            UiFactory.SetAnchors(handoffLabel.rectTransform, new Vector2(0.1f, 0.45f), new Vector2(0.9f, 0.75f), Vector2.zero, Vector2.zero);
+            var handoffContinue = UiFactory.CreateButton("HandoffContinue", handoffPanel.transform, "Продолжить");
+            UiFactory.SetAnchors(handoffContinue.GetComponent<RectTransform>(), new Vector2(0.35f, 0.28f), new Vector2(0.65f, 0.40f), Vector2.zero, Vector2.zero);
 
             var hud = canvasGo.GetComponent<GameHud>();
             hud.BindSerialized(
@@ -568,6 +624,11 @@ namespace TradeSim.EditorTools
                 composeIconsPanel.transform,
                 emojiIcon,
                 sendChatBtn,
+                backspaceBtn,
+                passTurnBtn,
+                handoffPanel.gameObject,
+                handoffLabel,
+                handoffContinue,
                 canvas,
                 dragGhost,
                 winPanel.gameObject,
@@ -575,6 +636,10 @@ namespace TradeSim.EditorTools
                 nextLevelBtn,
                 leaveBtn,
                 "Lobby");
+
+            var hudSo = new SerializedObject(hud);
+            hudSo.FindProperty("chatScroll").objectReferenceValue = chatScroll;
+            hudSo.ApplyModifiedPropertiesWithoutUndo();
 
             var sessionGo = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Network/GameSession.prefab");
             var sessionPrefab = sessionGo != null ? sessionGo.GetComponent<GameSession>() : null;
@@ -585,10 +650,6 @@ namespace TradeSim.EditorTools
             installerSo.ApplyModifiedPropertiesWithoutUndo();
             if (sessionPrefab == null)
                 Debug.LogError("GameSession prefab component missing while building GameCanvas");
-
-            var hudSo = new SerializedObject(hud);
-            hudSo.FindProperty("chatScroll").objectReferenceValue = chatScroll;
-            hudSo.ApplyModifiedPropertiesWithoutUndo();
 
             string path = $"{UiPrefabFolder}/GameCanvas.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(canvasGo, path);
@@ -733,11 +794,12 @@ namespace TradeSim.EditorTools
                     var so = new SerializedObject(lobbyUi);
                     Check("LobbyUI.joinCodeInput", so.FindProperty("joinCodeInput").objectReferenceValue);
                     Check("LobbyUI.statusText", so.FindProperty("statusText").objectReferenceValue);
-            Check("LobbyUI.joinCodeDisplay", so.FindProperty("joinCodeDisplay").objectReferenceValue);
-            Check("LobbyUI.copyCodeButton", so.FindProperty("copyCodeButton").objectReferenceValue);
-            Check("LobbyUI.hostButton", so.FindProperty("hostButton").objectReferenceValue);
+                    Check("LobbyUI.joinCodeDisplay", so.FindProperty("joinCodeDisplay").objectReferenceValue);
+                    Check("LobbyUI.copyCodeButton", so.FindProperty("copyCodeButton").objectReferenceValue);
+                    Check("LobbyUI.hostButton", so.FindProperty("hostButton").objectReferenceValue);
                     Check("LobbyUI.joinButton", so.FindProperty("joinButton").objectReferenceValue);
                     Check("LobbyUI.startGameButton", so.FindProperty("startGameButton").objectReferenceValue);
+                    Check("LobbyUI.hotseatButton", so.FindProperty("hotseatButton").objectReferenceValue);
                 }
             }
 
@@ -760,11 +822,13 @@ namespace TradeSim.EditorTools
                     string[] required =
                     {
                         "inventoryGrid", "itemSlotPrefab", "myOfferImage", "partnerOfferImage", "myOfferSlotBg",
-                        "partnerOfferSlotBg", "myOfferButton", "clearOfferButton", "confirmTradeButton",
+                        "partnerOfferSlotBg", "myOfferConfirmHighlight", "partnerOfferConfirmHighlight",
+                        "myOfferButton", "clearOfferButton", "confirmTradeButton",
                         "confirmTradeLabel", "tradeStatusText", "questIconsRoot", "questStatusText",
                         "questIconPrefab", "craftSlotA", "craftSlotB", "craftResult", "craftDropA", "craftDropB",
                         "craftButton", "clearCraftButton", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
                         "emojiButtonPrefab", "chatComposeIcons", "chatEmojiIconPrefab", "sendChatButton",
+                        "chatBackspaceButton", "passTurnButton", "handoffPanel", "handoffLabel", "handoffContinueButton",
                         "rootCanvas", "dragGhostPrefab", "winPanel", "winText", "nextLevelButton", "leaveToLobbyButton"
                     };
                     foreach (string name in required)

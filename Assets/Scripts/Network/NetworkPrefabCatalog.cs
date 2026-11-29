@@ -108,6 +108,8 @@ namespace TradeSim.Network
             nm.NetworkConfig.EnableSceneManagement = true;
             nm.NetworkConfig.ConnectionApproval = false;
 
+            if (!IsPrefabRegistered(nm, player))
+                TryAddPrefab(nm, player);
             if (!IsPrefabRegistered(nm, session))
                 TryAddPrefab(nm, session);
 

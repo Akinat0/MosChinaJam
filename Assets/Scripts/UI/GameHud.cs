@@ -53,6 +53,13 @@ namespace TradeSim.UI
         [SerializeField] Transform chatComposeIcons;
         [SerializeField] ChatEmojiIconView chatEmojiIconPrefab;
         [SerializeField] Button sendChatButton;
+        [SerializeField] Button chatBackspaceButton;
+
+        [Header("Hotseat")]
+        [SerializeField] Button passTurnButton;
+        [SerializeField] GameObject handoffPanel;
+        [SerializeField] TMP_Text handoffLabel;
+        [SerializeField] Button handoffContinueButton;
 
         [Header("Drag")]
         [SerializeField] Canvas rootCanvas;
@@ -69,6 +76,7 @@ namespace TradeSim.UI
 
         readonly List<ItemSlotView> _slots = new();
         readonly List<Image> _questIcons = new();
+        readonly HashSet<PlayerNetworkState> _subscribedPlayers = new();
 
         const int MaxPendingEmojis = 10;
         static readonly Color OfferConfirmedGreen = new(0.45f, 0.85f, 0.45f, 1f);
@@ -81,6 +89,8 @@ namespace TradeSim.UI
         readonly List<string> _pendingEmojis = new();
         bool _emojiBuilt;
         bool _wired;
+        bool _confirmInFlight;
+        bool _desiredConfirm;
 
         public void BindSerialized(
             Transform inventory,
@@ -113,6 +123,11 @@ namespace TradeSim.UI
             Transform composeIcons,
             ChatEmojiIconView emojiIconPrefab,
             Button sendChat,
+            Button backspace,
+            Button passTurn,
+            GameObject handoff,
+            TMP_Text handoffText,
+            Button handoffContinue,
             Canvas canvas,
             DragGhostView ghostPrefab,
             GameObject win,
@@ -151,6 +166,11 @@ namespace TradeSim.UI
             chatComposeIcons = composeIcons;
             chatEmojiIconPrefab = emojiIconPrefab;
             sendChatButton = sendChat;
+            chatBackspaceButton = backspace;
+            passTurnButton = passTurn;
+            handoffPanel = handoff;
+            handoffLabel = handoffText;
+            handoffContinueButton = handoffContinue;
             rootCanvas = canvas;
             dragGhostPrefab = ghostPrefab;
             winPanel = win;
@@ -169,8 +189,9 @@ namespace TradeSim.UI
             PlayerNetworkState.InventoryChanged += RefreshAll;
             GameSession.ChatUpdated += RefreshChat;
             GameSession.WinStateChanged += RefreshWin;
-            GameSession.TradeStateChanged += RefreshTrade;
+            GameSession.TradeStateChanged += OnTradeStateChanged;
             GameSession.LevelChanged += OnLevelChanged;
+            GameSession.ActiveSeatChanged += OnActiveSeatChanged;
             WireButtons();
         }
 
@@ -180,13 +201,17 @@ namespace TradeSim.UI
             PlayerNetworkState.InventoryChanged -= RefreshAll;
             GameSession.ChatUpdated -= RefreshChat;
             GameSession.WinStateChanged -= RefreshWin;
-            GameSession.TradeStateChanged -= RefreshTrade;
+            GameSession.TradeStateChanged -= OnTradeStateChanged;
             GameSession.LevelChanged -= OnLevelChanged;
+            GameSession.ActiveSeatChanged -= OnActiveSeatChanged;
         }
 
         void Start()
         {
+            if (handoffPanel != null)
+                handoffPanel.SetActive(false);
             BuildEmojiPicker();
+            RefreshHotseatChrome();
             RefreshAll();
         }
 
@@ -206,23 +231,47 @@ namespace TradeSim.UI
                 leaveToLobbyButton.onClick.AddListener(LeaveToLobby);
             if (sendChatButton != null)
                 sendChatButton.onClick.AddListener(SendPendingEmoji);
+            if (chatBackspaceButton != null)
+                chatBackspaceButton.onClick.AddListener(BackspaceEmoji);
             if (nextLevelButton != null)
                 nextLevelButton.onClick.AddListener(RequestNextLevel);
+            if (passTurnButton != null)
+                passTurnButton.onClick.AddListener(PassTurn);
+            if (handoffContinueButton != null)
+                handoffContinueButton.onClick.AddListener(DismissHandoff);
             if (craftDropA != null)
                 craftDropA.Dropped = id => OnCraftDropped(true, id);
             if (craftDropB != null)
                 craftDropB.Dropped = id => OnCraftDropped(false, id);
         }
 
+        void OnTradeStateChanged()
+        {
+            _confirmInFlight = false;
+            RefreshTrade();
+        }
+
+        void OnActiveSeatChanged()
+        {
+            ClearCraft();
+            _pendingOfferId = null;
+            _pendingEmojis.Clear();
+            RefreshComposePreview();
+            RefreshHotseatChrome();
+            RefreshAll();
+        }
+
         void OnLevelChanged()
         {
             ClearCraft();
-            ClearOffer();
+            _pendingOfferId = null;
+            _confirmInFlight = false;
             RefreshAll();
         }
 
         void LeaveToLobby()
         {
+            HotseatRuntime.Clear();
             NetworkManager nm = NetworkManager.Singleton;
             if (nm != null)
             {
@@ -239,26 +288,38 @@ namespace TradeSim.UI
 
         void OnLocalPlayer(PlayerNetworkState player)
         {
-            player.QuestComplete.OnValueChanged += (_, __) => RefreshQuest();
-            player.TradeConfirmed.OnValueChanged += (_, __) => RefreshTrade();
-            player.OfferedItemId.OnValueChanged += (_, __) => RefreshTrade();
+            SubscribePlayer(player);
+            RefreshHotseatChrome();
             RefreshAll();
             SubscribePartnerOffers();
+        }
+
+        void SubscribePlayer(PlayerNetworkState player)
+        {
+            if (player == null || !_subscribedPlayers.Add(player))
+                return;
+            player.QuestComplete.OnValueChanged += (_, __) => RefreshQuest();
+            player.TradeConfirmed.OnValueChanged += (_, __) =>
+            {
+                _confirmInFlight = false;
+                RefreshTrade();
+            };
+            player.OfferedItemId.OnValueChanged += OnLocalOfferChanged;
+        }
+
+        void OnLocalOfferChanged(FixedString64Bytes _, FixedString64Bytes __)
+        {
+            _pendingOfferId = null;
+            RefreshTrade();
         }
 
         void SubscribePartnerOffers()
         {
             var partner = GameSession.Instance?.GetPartner();
-            if (partner == null)
-                return;
-            partner.OfferedItemId.OnValueChanged -= OnPartnerOfferChanged;
-            partner.OfferedItemId.OnValueChanged += OnPartnerOfferChanged;
-            partner.TradeConfirmed.OnValueChanged -= OnPartnerOfferChangedBool;
-            partner.TradeConfirmed.OnValueChanged += OnPartnerOfferChangedBool;
+            SubscribePlayer(partner);
+            var local = GameSession.Instance?.GetLocalPlayer();
+            SubscribePlayer(local);
         }
-
-        void OnPartnerOfferChanged(FixedString64Bytes _, FixedString64Bytes __) => RefreshTrade();
-        void OnPartnerOfferChangedBool(bool _, bool __) => RefreshTrade();
 
         void BuildEmojiPicker()
         {
@@ -288,6 +349,40 @@ namespace TradeSim.UI
             RefreshCraftVisuals();
             RefreshWin();
             RefreshChat();
+            RefreshHotseatChrome();
+        }
+
+        void RefreshHotseatChrome()
+        {
+            bool hotseat = GameSession.Instance != null && GameSession.Instance.IsHotseat;
+            if (passTurnButton != null)
+                passTurnButton.gameObject.SetActive(hotseat);
+        }
+
+        void PassTurn()
+        {
+            var session = GameSession.Instance;
+            if (session == null || !session.IsHotseat)
+                return;
+            if (handoffPanel != null && handoffPanel.activeSelf)
+                return;
+
+            session.PassHotseatTurn();
+            if (handoffLabel != null)
+            {
+                string name = session.ActiveSeat == 0 ? "A" : "B";
+                handoffLabel.text = $"Ход игрока {name}\nПередайте устройство";
+            }
+
+            if (handoffPanel != null)
+                handoffPanel.SetActive(true);
+        }
+
+        void DismissHandoff()
+        {
+            if (handoffPanel != null)
+                handoffPanel.SetActive(false);
+            RefreshAll();
         }
 
         void EnsureInventorySlots(int count)
@@ -307,8 +402,21 @@ namespace TradeSim.UI
             }
         }
 
+        bool IsHandoffBlocking()
+        {
+            return handoffPanel != null && handoffPanel.activeSelf;
+        }
+
+        bool IsLocalConfirmed()
+        {
+            var local = GameSession.Instance?.GetLocalPlayer();
+            return local != null && local.TradeConfirmed.Value;
+        }
+
         void OnInventoryClicked(int index)
         {
+            if (IsHandoffBlocking())
+                return;
             var player = GameSession.Instance?.GetLocalPlayer();
             if (player == null || index >= player.Inventory.Count)
                 return;
@@ -328,6 +436,8 @@ namespace TradeSim.UI
 
         void OnOfferSlotClicked()
         {
+            if (IsHandoffBlocking())
+                return;
             if (string.IsNullOrEmpty(GetLocalOfferId()))
                 return;
             ClearOffer();
@@ -335,6 +445,8 @@ namespace TradeSim.UI
 
         void PutInTrade(string itemId)
         {
+            if (IsLocalConfirmed())
+                return;
             var player = GameSession.Instance?.GetLocalPlayer();
             if (player == null)
                 return;
@@ -355,6 +467,8 @@ namespace TradeSim.UI
 
         void OnCraftDropped(bool isSlotA, string itemId)
         {
+            if (IsHandoffBlocking())
+                return;
             string id = ItemIds.Normalize(itemId);
             int index = ItemDragSource.ActiveInventoryIndex;
             if (string.IsNullOrEmpty(id) || index < 0)
@@ -460,6 +574,9 @@ namespace TradeSim.UI
             SetOfferConfirmHighlight(partnerOfferConfirmHighlight, hasAnyOffer && partnerConfirmed);
             RefreshConfirmButton(localConfirmed, hasAnyOffer);
 
+            if (clearOfferButton != null)
+                clearOfferButton.interactable = hasAnyOffer && !string.IsNullOrEmpty(localOffer) && !localConfirmed;
+
             if (tradeStatusText != null)
             {
                 tradeStatusText.text =
@@ -480,7 +597,7 @@ namespace TradeSim.UI
             if (confirmTradeButton == null)
                 return;
 
-            confirmTradeButton.interactable = hasAnyOffer;
+            confirmTradeButton.interactable = hasAnyOffer && !_confirmInFlight && !IsHandoffBlocking();
             if (confirmTradeLabel != null)
                 confirmTradeLabel.text = localConfirmed ? "Отменить" : "Подтвердить";
         }
@@ -492,8 +609,8 @@ namespace TradeSim.UI
             if (session?.Level == null || questIconsRoot == null || questIconPrefab == null)
                 return;
 
-            bool isHostPlayer = local != null && local.OwnerClientId == NetworkManager.ServerClientId;
-            RoleLoadout loadout = session.Level.GetLoadout(isHostPlayer);
+            bool usesHostLoadout = local == null || local.UsesHostLoadout;
+            RoleLoadout loadout = session.Level.GetLoadout(usesHostLoadout);
 
             while (_questIcons.Count < loadout.questItems.Count)
             {
@@ -570,7 +687,7 @@ namespace TradeSim.UI
             }
 
             if (craftButton != null)
-                craftButton.interactable = resultSprite != null;
+                craftButton.interactable = resultSprite != null && !IsHandoffBlocking();
         }
 
         void RefreshChat()
@@ -582,14 +699,15 @@ namespace TradeSim.UI
             for (int i = chatContent.childCount - 1; i >= 0; i--)
                 Destroy(chatContent.GetChild(i).gameObject);
 
-            ulong localId = NetworkManager.Singleton != null ? NetworkManager.Singleton.LocalClientId : 0;
+            var local = session.GetLocalPlayer();
+            ulong localIdentity = local != null ? local.ChatIdentity : 0;
             for (int i = 0; i < session.ChatLog.Count; i++)
             {
                 string entry = ItemIds.Normalize(session.ChatLog[i]);
                 int sep = entry.IndexOf(':');
                 string emoji = sep >= 0 ? entry[(sep + 1)..] : entry;
                 string sender = sep >= 0 ? entry[..sep] : "?";
-                bool mine = ulong.TryParse(sender, out var id) && id == localId;
+                bool mine = ulong.TryParse(sender, out var id) && id == localIdentity;
 
                 ChatBubbleView bubble = Instantiate(chatBubblePrefab, chatContent);
                 bubble.gameObject.SetActive(true);
@@ -626,6 +744,8 @@ namespace TradeSim.UI
 
         void ClearOffer()
         {
+            if (IsHandoffBlocking() || IsLocalConfirmed())
+                return;
             var player = GameSession.Instance?.GetLocalPlayer();
             _pendingOfferId = null;
             player?.RequestSelectOfferServerRpc(default);
@@ -635,14 +755,30 @@ namespace TradeSim.UI
 
         void ConfirmTrade()
         {
-            var player = GameSession.Instance?.GetLocalPlayer();
-            if (player == null)
+            if (IsHandoffBlocking())
                 return;
-            player.RequestConfirmTradeServerRpc(!player.TradeConfirmed.Value);
+            var session = GameSession.Instance;
+            var player = session?.GetLocalPlayer();
+            if (player == null || session == null)
+                return;
+
+            bool desired = !player.TradeConfirmed.Value;
+            if (_confirmInFlight && desired == _desiredConfirm)
+                return;
+            if (player.TradeConfirmed.Value == desired)
+                return;
+
+            _confirmInFlight = true;
+            _desiredConfirm = desired;
+            if (confirmTradeButton != null)
+                confirmTradeButton.interactable = false;
+            player.RequestConfirmTradeServerRpc(desired, session.TradeEpoch.Value);
         }
 
         void DoCraft()
         {
+            if (IsHandoffBlocking())
+                return;
             var player = GameSession.Instance?.GetLocalPlayer();
             if (player == null || string.IsNullOrEmpty(_craftA) || string.IsNullOrEmpty(_craftB))
                 return;
@@ -662,18 +798,30 @@ namespace TradeSim.UI
 
         void SelectEmoji(string emoji)
         {
+            if (IsHandoffBlocking())
+                return;
             if (string.IsNullOrEmpty(emoji) || _pendingEmojis.Count >= MaxPendingEmojis)
                 return;
             _pendingEmojis.Add(emoji);
             RefreshComposePreview();
         }
 
-        void SendPendingEmoji()
+        void BackspaceEmoji()
         {
             if (_pendingEmojis.Count == 0)
                 return;
+            _pendingEmojis.RemoveAt(_pendingEmojis.Count - 1);
+            RefreshComposePreview();
+        }
+
+        void SendPendingEmoji()
+        {
+            if (IsHandoffBlocking())
+                return;
+            if (_pendingEmojis.Count == 0)
+                return;
             string payload = string.Join("|", _pendingEmojis);
-            GameSession.Instance?.GetLocalPlayer()?.RequestSendEmojiServerRpc(new FixedString128Bytes(payload));
+            GameSession.Instance?.GetLocalPlayer()?.RequestSendEmojiServerRpc(new FixedString512Bytes(payload));
             _pendingEmojis.Clear();
             RefreshComposePreview();
         }
@@ -695,6 +843,8 @@ namespace TradeSim.UI
 
             if (sendChatButton != null)
                 sendChatButton.interactable = _pendingEmojis.Count > 0;
+            if (chatBackspaceButton != null)
+                chatBackspaceButton.interactable = _pendingEmojis.Count > 0;
         }
     }
 }

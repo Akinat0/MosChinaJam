@@ -40,6 +40,8 @@ namespace TradeSim.UI
             session.name = "GameSession";
             session.Configure(GameContent.Level01, GameContent.Items, GameContent.Emojis);
             session.NetworkObject.Spawn();
+            if (HotseatRuntime.Enabled)
+                session.ServerEnsureHotseatSeatB();
         }
     }
 }

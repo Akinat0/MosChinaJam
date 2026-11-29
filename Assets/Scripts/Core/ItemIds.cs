@@ -8,6 +8,8 @@ namespace TradeSim.Core
 
         public static string Normalize(FixedString128Bytes value) => Normalize(value.ToString());
 
+        public static string Normalize(FixedString512Bytes value) => Normalize(value.ToString());
+
         public static string Normalize(string value)
         {
             if (string.IsNullOrEmpty(value))

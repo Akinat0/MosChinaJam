@@ -13,23 +13,53 @@ namespace TradeSim.Network
         public NetworkVariable<bool> QuestComplete = new();
         public NetworkVariable<bool> TradeConfirmed = new();
         public NetworkVariable<FixedString64Bytes> OfferedItemId = new();
+        public NetworkVariable<byte> SeatIndex = new();
 
         public static event Action<PlayerNetworkState> LocalPlayerSpawned;
         public static event Action InventoryChanged;
 
-        public bool IsHostPlayer => IsOwner && IsServer;
+        public bool UsesHostLoadout => SeatIndex.Value == 0;
+
+        public ulong ChatIdentity =>
+            GameSession.Instance != null && GameSession.Instance.IsHotseat
+                ? SeatIndex.Value
+                : OwnerClientId;
 
         public override void OnNetworkSpawn()
         {
             Inventory.OnListChanged += OnInventoryChanged;
+
+            if (IsServer)
+                ServerAssignSeatIfNeeded();
+
             GameSession.Instance?.RegisterPlayer(this);
             if (IsOwner)
                 LocalPlayerSpawned?.Invoke(this);
 
             if (IsServer && GameSession.Instance != null && GameSession.Instance.Level != null)
-                ServerInitInventory();
+                ServerEnsureInventoryInitialized();
 
             InventoryChanged?.Invoke();
+        }
+
+        void ServerAssignSeatIfNeeded()
+        {
+            if (!IsServer)
+                return;
+
+            var session = GameSession.Instance;
+            if (session != null && session.IsHotseat)
+                return;
+
+            SeatIndex.Value = (byte)(OwnerClientId == NetworkManager.ServerClientId ? 0 : 1);
+        }
+
+        public void ServerSetSeat(byte seat)
+        {
+            if (!IsServer)
+                return;
+            SeatIndex.Value = seat;
+            GameSession.Instance?.RegisterPlayer(this);
         }
 
         public void ServerEnsureInventoryInitialized()
@@ -79,8 +109,7 @@ namespace TradeSim.Network
             if (session == null || session.Level == null)
                 return;
 
-            bool isHost = OwnerClientId == NetworkManager.ServerClientId;
-            RoleLoadout loadout = session.Level.GetLoadout(isHost);
+            RoleLoadout loadout = session.Level.GetLoadout(UsesHostLoadout);
             Inventory.Clear();
 
             int slots = session.Level.maxSlots;
@@ -172,8 +201,7 @@ namespace TradeSim.Network
             if (session == null || session.Level == null)
                 return;
 
-            bool isHost = OwnerClientId == NetworkManager.ServerClientId;
-            RoleLoadout loadout = session.Level.GetLoadout(isHost);
+            RoleLoadout loadout = session.Level.GetLoadout(UsesHostLoadout);
             bool complete = true;
             foreach (ItemDefinition needed in loadout.questItems)
             {
@@ -191,6 +219,9 @@ namespace TradeSim.Network
         [ServerRpc]
         public void RequestSelectOfferServerRpc(FixedString64Bytes itemId)
         {
+            if (TradeConfirmed.Value)
+                return;
+
             string id = ItemIds.Normalize(itemId);
             if (!string.IsNullOrEmpty(id) && !ServerHasItem(id))
                 return;
@@ -201,11 +232,19 @@ namespace TradeSim.Network
         }
 
         [ServerRpc]
-        public void RequestConfirmTradeServerRpc(bool confirmed)
+        public void RequestConfirmTradeServerRpc(bool confirmed, ushort epoch)
         {
+            var session = GameSession.Instance;
+            if (session == null)
+                return;
+            if (epoch != session.TradeEpoch.Value)
+                return;
+            if (confirmed && !session.ServerHasAnyOffer())
+                return;
+
             TradeConfirmed.Value = confirmed;
-            GameSession.Instance?.ServerOnOfferChanged();
-            GameSession.Instance?.ServerTryExecuteTrade();
+            session.ServerOnOfferChanged();
+            session.ServerTryExecuteTrade();
         }
 
         [ServerRpc]
@@ -215,9 +254,9 @@ namespace TradeSim.Network
         }
 
         [ServerRpc]
-        public void RequestSendEmojiServerRpc(FixedString128Bytes emoji)
+        public void RequestSendEmojiServerRpc(FixedString512Bytes emoji)
         {
-            GameSession.Instance?.ServerReceiveEmoji(OwnerClientId, emoji.ToString());
+            GameSession.Instance?.ServerReceiveEmoji(ChatIdentity, emoji.ToString());
         }
     }
 }
