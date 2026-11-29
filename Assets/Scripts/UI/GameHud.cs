@@ -254,8 +254,14 @@ namespace TradeSim.UI
             if (IsHandoffBlocking()) return;
             if (target == PlayerNetworkState.PartnerOffer || target == PlayerNetworkState.Result) return;
             var player = GameSession.Instance?.GetLocalPlayer();
-            if (source == PlayerNetworkState.Result && (target < 0 || player == null || target >= player.Inventory.Count)) return;
-            player?.RequestMove(source, target);
+            if (player == null) return;
+            if (source == PlayerNetworkState.Result)
+            {
+                bool toInventory = target >= 0 && target < player.Inventory.Count;
+                bool toQuest = target >= PlayerNetworkState.Quest && target < PlayerNetworkState.Quest + player.QuestSubmitted.Count;
+                if (!toInventory && !toQuest) return;
+            }
+            player.RequestMove(source, target);
         }
 
         void RefreshAll()

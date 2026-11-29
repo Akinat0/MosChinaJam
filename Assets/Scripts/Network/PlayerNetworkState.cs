@@ -299,15 +299,26 @@ namespace TradeSim.Network
 
         bool ServerTakeCraft(int target, string expectedResult)
         {
-            if (target < 0 || target >= Inventory.Count || !string.IsNullOrEmpty(ReadSlot(target))) return false;
             var recipe = CraftPreview();
             if (recipe == null || recipe.result.itemId != expectedResult) return false;
+
+            bool toInventory = target >= 0 && target < Inventory.Count;
+            var loadout = GameSession.Instance.Level.GetLoadout(UsesHostLoadout);
+            int questIndex = target - Quest;
+            bool toQuest = questIndex >= 0 && questIndex < loadout.questItems.Count && questIndex < QuestSubmitted.Count;
+            if (!toInventory && !toQuest) return false;
+            if (toInventory && !string.IsNullOrEmpty(ReadSlot(target))) return false;
+            if (toQuest && (QuestSubmitted[questIndex] || loadout.questItems[questIndex]?.itemId != recipe.result.itemId)) return false;
+
             for (int i = 0; i < 2; i++)
             {
                 GameContent.TryGetItem(ReadSlot(CraftA + i), out var ingredient);
                 if (ingredient == null || ingredient.tag != "tool") WriteSlot(CraftA + i, null);
             }
-            WriteSlot(target, recipe.result.itemId);
+            if (toQuest)
+                QuestSubmitted[questIndex] = true;
+            else
+                WriteSlot(target, recipe.result.itemId);
             FinishMove(Result, target);
             return true;
         }
