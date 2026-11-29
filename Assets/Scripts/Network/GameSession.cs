@@ -135,6 +135,7 @@ namespace TradeSim.Network
             if (def == null)
                 return;
 
+            ChatLog.Clear();
             LevelComplete.Value = false;
             level = def;
             LevelIndex.Value = next;

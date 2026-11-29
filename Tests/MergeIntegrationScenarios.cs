@@ -37,7 +37,16 @@ public static class MergeIntegrationScenarios
         Check(a.ReadSlot(PlayerNetworkState.Offer)=="" && b.ReadSlot(PlayerNetworkState.Offer)=="","Offers emptied without duplication");
         Check(Move(a,0,PlayerNetworkState.Quest) && !s.LevelComplete.Value,"First quest alone does not win");
         Check(Move(b,0,PlayerNetworkState.Quest) && s.LevelComplete.Value,"Both submissions win");
+        s.ServerReceiveEmoji(a.ChatIdentity,"👍");
+        s.ServerReceiveEmoji(b.ChatIdentity,"🍋");
+        Check(s.ChatLog.Count==2,"Messages present before level change");
+        var emoji = UnityEngine.Object.FindAnyObjectByType<TradeSim.UI.EmojiButtonView>();
+        emoji.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+        var send = System.Linq.Enumerable.First(UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(), b=>b.name=="SendChatButton");
+        Check(send.interactable,"Draft present before level change");
         s.ServerAdvanceLevel();
+        Check(!send.interactable,"Level transition clears draft");
+        Check(s.ChatLog.Count==0,"Level transition clears shared chat");
         Check(!s.LevelComplete.Value && !a.QuestComplete.Value && !b.QuestComplete.Value,"Both quests reset");
         Check(a.ReadSlot(0)=="box" && b.ReadSlot(0)=="screw","Level two uses seat roles");
         Check(Move(b,0,PlayerNetworkState.Offer),"Donate screw");

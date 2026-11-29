@@ -160,6 +160,8 @@ namespace TradeSim.UI
 
         void OnLevelChanged()
         {
+            _pendingEmojis.Clear();
+            RefreshComposePreview();
             _confirmInFlight = false;
             ItemSlotView.CancelActiveDrag();
             tooltip?.Hide();
