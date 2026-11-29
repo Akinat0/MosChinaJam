@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using TMPro;
+using TradeSim.Audio;
 using TradeSim.Core;
 using TradeSim.Levels;
 using TradeSim.Network;
@@ -93,6 +94,8 @@ namespace TradeSim.UI
         bool _wired;
         bool _confirmInFlight;
         bool _desiredConfirm;
+        int _knownChatCount;
+        bool _hadLevelComplete;
 
         void OnEnable()
         {
@@ -101,6 +104,7 @@ namespace TradeSim.UI
             GameSession.ChatUpdated += RefreshChat;
             GameSession.WinStateChanged += RefreshWin;
             GameSession.TradeStateChanged += OnTradeStateChanged;
+            GameSession.TradeExecuted += OnTradeExecuted;
             GameSession.LevelChanged += OnLevelChanged;
             GameSession.ActiveSeatChanged += OnActiveSeatChanged;
             WireButtons();
@@ -114,12 +118,15 @@ namespace TradeSim.UI
             GameSession.ChatUpdated -= RefreshChat;
             GameSession.WinStateChanged -= RefreshWin;
             GameSession.TradeStateChanged -= OnTradeStateChanged;
+            GameSession.TradeExecuted -= OnTradeExecuted;
             GameSession.LevelChanged -= OnLevelChanged;
             GameSession.ActiveSeatChanged -= OnActiveSeatChanged;
         }
 
         void Start()
         {
+            GameAudio.Ensure();
+            GameAudio.PlayMusic();
             recipeList?.Initialize(tooltip);
             if (handoffPanel != null)
                 handoffPanel.SetActive(false);
@@ -132,13 +139,18 @@ namespace TradeSim.UI
         {
             if (_wired || confirmTradeButton == null) return;
             _wired = true;
-            confirmTradeButton.onClick.AddListener(ConfirmTrade);
-            leaveToLobbyButton?.onClick.AddListener(LeaveToLobby);
+            confirmTradeButton.onClick.AddListener(() => { GameAudio.PlayButton(); ConfirmTrade(); });
+            leaveToLobbyButton?.onClick.AddListener(() => { GameAudio.PlayButton(); LeaveToLobby(); });
             sendChatButton?.onClick.AddListener(SendPendingEmoji);
-            nextLevelButton?.onClick.AddListener(RequestNextLevel);
-            chatBackspaceButton?.onClick.AddListener(BackspaceEmoji);
-            passTurnButton?.onClick.AddListener(PassTurn);
-            handoffContinueButton?.onClick.AddListener(DismissHandoff);
+            nextLevelButton?.onClick.AddListener(() => { GameAudio.PlayButton(); RequestNextLevel(); });
+            chatBackspaceButton?.onClick.AddListener(() => { GameAudio.PlayButton(); BackspaceEmoji(); });
+            passTurnButton?.onClick.AddListener(() => { GameAudio.PlayButton(); PassTurn(); });
+            handoffContinueButton?.onClick.AddListener(() => { GameAudio.PlayButton(); DismissHandoff(); });
+        }
+
+        void OnTradeExecuted()
+        {
+            GameAudio.PlayExchange();
         }
 
         void OnTradeStateChanged()
@@ -163,6 +175,8 @@ namespace TradeSim.UI
             _pendingEmojis.Clear();
             RefreshComposePreview();
             _confirmInFlight = false;
+            _knownChatCount = 0;
+            _hadLevelComplete = false;
             ItemSlotView.CancelActiveDrag();
             tooltip?.Hide();
             RefreshAll();
@@ -206,9 +220,12 @@ namespace TradeSim.UI
             player.OfferedItemId.OnValueChanged += OnLocalOfferChanged;
         }
 
-        void OnLocalOfferChanged(FixedString64Bytes _, FixedString64Bytes __)
+        void OnLocalOfferChanged(FixedString64Bytes previous, FixedString64Bytes next)
         {
-
+            string prevId = ItemIds.Normalize(previous);
+            string nextId = ItemIds.Normalize(next);
+            if (string.IsNullOrEmpty(prevId) && !string.IsNullOrEmpty(nextId))
+                GameAudio.PlayPlaced();
             RefreshTrade();
         }
 
@@ -423,7 +440,9 @@ namespace TradeSim.UI
 
             var local = session.GetLocalPlayer();
             ulong localIdentity = local != null ? local.ChatIdentity : 0;
-            for (int i = 0; i < session.ChatLog.Count; i++)
+            int count = session.ChatLog.Count;
+            bool arrived = false;
+            for (int i = 0; i < count; i++)
             {
                 string entry = ItemIds.Normalize(session.ChatLog[i]);
                 int sep = entry.IndexOf(':');
@@ -434,7 +453,14 @@ namespace TradeSim.UI
                 ChatBubbleView bubble = Instantiate(chatBubblePrefab, chatContent);
                 bubble.gameObject.SetActive(true);
                 bubble.SetEmoji(emoji, mine);
+
+                if (i >= _knownChatCount && !mine)
+                    arrived = true;
             }
+
+            if (arrived)
+                GameAudio.PlayMessageArrived();
+            _knownChatCount = count;
 
             if (chatScroll != null)
             {
@@ -447,6 +473,9 @@ namespace TradeSim.UI
         {
             var session = GameSession.Instance;
             bool won = session != null && session.LevelComplete.Value;
+            if (won && !_hadLevelComplete)
+                GameAudio.PlayLevelEnd();
+            _hadLevelComplete = won;
             if (winPanel != null)
                 winPanel.SetActive(won);
             if (winText != null && won)
@@ -492,6 +521,7 @@ namespace TradeSim.UI
                 return;
             if (string.IsNullOrEmpty(emoji) || _pendingEmojis.Count >= MaxPendingEmojis)
                 return;
+            GameAudio.PlayButton();
             _pendingEmojis.Add(emoji);
             RefreshComposePreview();
         }
@@ -512,6 +542,7 @@ namespace TradeSim.UI
                 return;
             string payload = string.Join("|", _pendingEmojis);
             GameSession.Instance?.GetLocalPlayer()?.RequestSendEmojiServerRpc(new FixedString512Bytes(payload));
+            GameAudio.PlayMessageSent();
             _pendingEmojis.Clear();
             RefreshComposePreview();
         }

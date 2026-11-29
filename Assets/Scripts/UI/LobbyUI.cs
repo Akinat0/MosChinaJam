@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using TMPro;
+using TradeSim.Audio;
 using TradeSim.Network;
 using Unity.Netcode;
 using UnityEngine;
@@ -34,6 +35,7 @@ namespace TradeSim.UI
 
         void Awake()
         {
+            GameAudio.Ensure();
             Wire();
         }
 
@@ -42,18 +44,18 @@ namespace TradeSim.UI
             if (_bound || hostButton == null)
                 return;
             _bound = true;
-            hostButton.onClick.AddListener(() => Run(HostAsync()));
-            joinButton.onClick.AddListener(() => Run(JoinAsync()));
-            startGameButton.onClick.AddListener(StartGame);
+            hostButton.onClick.AddListener(() => { GameAudio.PlayButton(); Run(HostAsync()); });
+            joinButton.onClick.AddListener(() => { GameAudio.PlayButton(); Run(JoinAsync()); });
+            startGameButton.onClick.AddListener(() => { GameAudio.PlayButton(); StartGame(); });
             startGameButton.interactable = false;
             if (copyCodeButton != null)
-                copyCodeButton.onClick.AddListener(CopyJoinCode);
+                copyCodeButton.onClick.AddListener(() => { GameAudio.PlayButton(); CopyJoinCode(); });
             if (hotseatButton != null)
-                hotseatButton.onClick.AddListener(StartHotseat);
+                hotseatButton.onClick.AddListener(() => { GameAudio.PlayButton(); StartHotseat(); });
             if (localHostButton != null)
             {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                localHostButton.onClick.AddListener(StartLocalHost);
+                localHostButton.onClick.AddListener(() => { GameAudio.PlayButton(); StartLocalHost(); });
 #else
                 localHostButton.gameObject.SetActive(false);
 #endif
@@ -62,7 +64,7 @@ namespace TradeSim.UI
             if (localJoinButton != null)
             {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                localJoinButton.onClick.AddListener(StartLocalJoin);
+                localJoinButton.onClick.AddListener(() => { GameAudio.PlayButton(); StartLocalJoin(); });
 #else
                 localJoinButton.gameObject.SetActive(false);
 #endif
@@ -77,11 +79,11 @@ namespace TradeSim.UI
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (latency0Button != null)
-                latency0Button.onClick.AddListener(() => SetLatency(0));
+                latency0Button.onClick.AddListener(() => { GameAudio.PlayButton(); SetLatency(0); });
             if (latency100Button != null)
-                latency100Button.onClick.AddListener(() => SetLatency(100));
+                latency100Button.onClick.AddListener(() => { GameAudio.PlayButton(); SetLatency(100); });
             if (latency250Button != null)
-                latency250Button.onClick.AddListener(() => SetLatency(250));
+                latency250Button.onClick.AddListener(() => { GameAudio.PlayButton(); SetLatency(250); });
 #else
             if (latency0Button != null)
                 latency0Button.gameObject.SetActive(false);

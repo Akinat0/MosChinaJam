@@ -33,6 +33,7 @@ namespace TradeSim.Network
         public static event Action ChatUpdated;
         public static event Action WinStateChanged;
         public static event Action TradeStateChanged;
+        public static event Action TradeExecuted;
         public static event Action LevelChanged;
         public static event Action ActiveSeatChanged;
 
@@ -366,6 +367,7 @@ namespace TradeSim.Network
             seatA.RefreshQuestServer();
             seatB.RefreshQuestServer();
             NotifyTradeClientsClientRpc();
+            NotifyTradeExecutedClientRpc();
         }
 
         public void ServerReceiveEmoji(ulong senderId, string emojiPayload)
@@ -420,6 +422,12 @@ namespace TradeSim.Network
         void NotifyTradeClientsClientRpc()
         {
             TradeStateChanged?.Invoke();
+        }
+
+        [ClientRpc]
+        void NotifyTradeExecutedClientRpc()
+        {
+            TradeExecuted?.Invoke();
         }
     }
 }

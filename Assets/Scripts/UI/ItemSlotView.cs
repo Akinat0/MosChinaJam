@@ -1,3 +1,4 @@
+using TradeSim.Audio;
 using TradeSim.Core;
 using TradeSim.Network;
 using UnityEngine.EventSystems;
@@ -46,9 +47,16 @@ namespace TradeSim.UI
                 _ghost.Rect.position = e.position;
             }
             icon.enabled = false;
+            GameAudio.PlayDragStart();
         }
         public void OnDrag(PointerEventData e) { if (_ghost != null) _ghost.Rect.position = e.position; }
-        public void OnEndDrag(PointerEventData e) => CancelDrag();
+        public void OnEndDrag(PointerEventData e)
+        {
+            bool wasDragging = _source == this;
+            CancelDrag();
+            if (wasDragging)
+                GameAudio.PlayDragEnd();
+        }
         public void OnDrop(PointerEventData e)
         {
             if (_source != null && _source != this && _source._itemId == _draggedId) _drop?.Invoke(_source.Address, Address);
