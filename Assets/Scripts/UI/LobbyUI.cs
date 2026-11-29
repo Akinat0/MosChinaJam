@@ -54,7 +54,6 @@ namespace TradeSim.UI
             {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 localHostButton.onClick.AddListener(StartLocalHost);
-                localHostButton.gameObject.SetActive(true);
 #else
                 localHostButton.gameObject.SetActive(false);
 #endif
@@ -64,7 +63,6 @@ namespace TradeSim.UI
             {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 localJoinButton.onClick.AddListener(StartLocalJoin);
-                localJoinButton.gameObject.SetActive(true);
 #else
                 localJoinButton.gameObject.SetActive(false);
 #endif
