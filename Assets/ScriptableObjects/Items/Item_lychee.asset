@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: lychee
   displayName: "\u041B\u0438\u0447\u0438"
   description: "\u0421\u043B\u0430\u0434\u043A\u0438\u0439 \u0444\u0440\u0443\u043A\u0442 \u0441 \u0441\u043E\u0447\u043D\u043E\u0439 \u043C\u044F\u043A\u043E\u0442\u044C\u044E."
-  sprite: {fileID: -7435516206369872837, guid: 94b6d3db5e5744231a5b3dd217d844ae, type: 3}
+  sprite: {fileID: 3623883600332634510, guid: 32295be0765114a78bec3075c9a9a77d, type: 3}
   tag: lychee

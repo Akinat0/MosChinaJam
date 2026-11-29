@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: lychee_on_cane
   displayName: "\u041B\u0438\u0447\u0438 \u043D\u0430 \u0442\u0440\u043E\u0441\u0442\u043D\u0438\u043A\u0435"
   description: "\u041B\u0438\u0447\u0438 \u043D\u0430 \u0441\u043B\u0430\u0434\u043A\u043E\u043C \u0441\u0442\u0435\u0431\u043B\u0435 \u0442\u0440\u043E\u0441\u0442\u043D\u0438\u043A\u0430."
-  sprite: {fileID: -6295075907263306248, guid: 7cb937a167c6645eaa5f4f0b59a13ff0, type: 3}
+  sprite: {fileID: 4404568082529177437, guid: 1da30410d4d95400d9094d27f664e48e, type: 3}
   tag: lychee_on_cane

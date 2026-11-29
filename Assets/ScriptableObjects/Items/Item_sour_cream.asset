@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: sour_cream
   displayName: "\u0421\u043C\u0435\u0442\u0430\u043D\u0430"
   description: "\u0413\u0443\u0441\u0442\u0430\u044F \u0441\u043C\u0435\u0442\u0430\u043D\u0430 \u0434\u043B\u044F \u043F\u0440\u0438\u0433\u043E\u0442\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0431\u043B\u044E\u0434."
-  sprite: {fileID: -6428092618603364381, guid: fab320731e8744695b639d7db1f4a62f, type: 3}
+  sprite: {fileID: -5470566763907106746, guid: 69ed4ac6c03824dff87242d736f9cb68, type: 3}
   tag: sour_cream

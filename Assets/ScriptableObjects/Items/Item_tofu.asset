@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: tofu
   displayName: "\u0422\u043E\u0444\u0443"
   description: "\u041C\u044F\u0433\u043A\u0438\u0439 \u0441\u043E\u0435\u0432\u044B\u0439 \u0441\u044B\u0440."
-  sprite: {fileID: 8370601321967228845, guid: 9b7ce5d4bce9c47d6857756e170f0eef, type: 3}
+  sprite: {fileID: 8370601321967228845, guid: 8dbfe5dc8e6e641e5bd0770158197c68, type: 3}
   tag: tofu

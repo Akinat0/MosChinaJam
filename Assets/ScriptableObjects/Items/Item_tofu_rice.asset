@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: tofu_rice
   displayName: "\u0420\u0438\u0441 \u0441 \u0442\u043E\u0444\u0443"
   description: "\u0420\u0438\u0441 \u0441 \u043A\u0443\u0441\u043E\u0447\u043A\u0430\u043C\u0438 \u0442\u043E\u0444\u0443."
-  sprite: {fileID: 6632560123015448097, guid: c798e8754d6294e55ab7fd5004e06e1a, type: 3}
+  sprite: {fileID: -7524867569883867857, guid: 0db70f241a48b4f67b946484f87734c0, type: 3}
   tag: tofu_rice

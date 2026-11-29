@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: sugar
   displayName: "\u0421\u0430\u0445\u0430\u0440"
   description: "\u0421\u043B\u0430\u0434\u043A\u0438\u0439 \u0441\u0430\u0445\u0430\u0440 \u0438\u0437 \u0442\u0440\u043E\u0441\u0442\u043D\u0438\u043A\u0430."
-  sprite: {fileID: -3413006870710782370, guid: 68368a66ce9784999b4fad8254c564ad, type: 3}
+  sprite: {fileID: -3413006870710782370, guid: fb1b9dec57f9f4a04bc348dda20a2a4c, type: 3}
   tag: sugar

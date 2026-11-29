@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: rice
   displayName: "\u0420\u0438\u0441"
   description: "\u0417\u0451\u0440\u043D\u0430 \u0440\u0438\u0441\u0430 \u0434\u043B\u044F \u043F\u0440\u0438\u0433\u043E\u0442\u043E\u0432\u043B\u0435\u043D\u0438\u044F \u0431\u043B\u044E\u0434."
-  sprite: {fileID: 9135130128162984572, guid: 39fc1371924444f5a8ff5c40e0294656, type: 3}
+  sprite: {fileID: 9135130128162984572, guid: a9ca15b67dc7541f3986a8823deb5bcc, type: 3}
   tag: rice

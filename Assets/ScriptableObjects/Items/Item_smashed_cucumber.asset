@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: smashed_cucumber
   displayName: "\u0411\u0438\u0442\u044B\u0439 \u043E\u0433\u0443\u0440\u0435\u0446"
   description: "\u041E\u0433\u0443\u0440\u0435\u0446, \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u0430\u043D\u043D\u044B\u0439 \u043D\u043E\u0436\u043E\u043C."
-  sprite: {fileID: 6368054362373566734, guid: 211e933ae311b404abedf3077765c117, type: 3}
+  sprite: {fileID: -9140229912042853936, guid: d5930818f5fa645119392f56b00e09c9, type: 3}
   tag: smashed_cucumber

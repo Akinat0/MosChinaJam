@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: bread
   displayName: "\u0425\u043B\u0435\u0431"
   description: "\u041B\u043E\u043C\u0442\u0438\u043A \u0445\u043B\u0435\u0431\u0430 \u0434\u043B\u044F \u0431\u0443\u0442\u0435\u0440\u0431\u0440\u043E\u0434\u043E\u0432."
-  sprite: {fileID: -4431494890709657585, guid: 57852e01b1e4441d2a17b0d6516dcff4, type: 3}
+  sprite: {fileID: -4431494890709657585, guid: 3b97dd20da5de4f97ab983ee6cfbdd20, type: 3}
   tag: bread

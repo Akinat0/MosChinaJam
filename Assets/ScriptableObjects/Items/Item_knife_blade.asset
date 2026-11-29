@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: knife_blade
   displayName: "\u041B\u0435\u0437\u0432\u0438\u0435 \u043D\u043E\u0436\u0430"
   description: "\u041E\u0441\u0442\u0440\u043E\u0435 \u043B\u0435\u0437\u0432\u0438\u0435 \u0434\u043B\u044F \u0441\u0431\u043E\u0440\u043A\u0438 \u043D\u043E\u0436\u0430."
-  sprite: {fileID: 21980447669257977, guid: 3ba4c7c6e7a174b67a6dc765e4bcb528, type: 3}
+  sprite: {fileID: -3631883443668184241, guid: 7648765c16e5447f181d444d10460d11, type: 3}
   tag: knife_blade

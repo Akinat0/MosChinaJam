@@ -15,5 +15,5 @@ MonoBehaviour:
   itemId: cucumber
   displayName: "\u041E\u0433\u0443\u0440\u0435\u0446"
   description: "\u0421\u0432\u0435\u0436\u0438\u0439 \u0445\u0440\u0443\u0441\u0442\u044F\u0449\u0438\u0439 \u043E\u0433\u0443\u0440\u0435\u0446."
-  sprite: {fileID: -49827021452715039, guid: dc280767e6c3b4fd29e7048f99c5e30a, type: 3}
+  sprite: {fileID: -49827021452715039, guid: a596b651f9b334b4093dc0df75a93968, type: 3}
   tag: cucumber
