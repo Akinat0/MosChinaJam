@@ -14,13 +14,18 @@ namespace TradeSim.UI
         [SerializeField] TMP_Text label;
         [SerializeField] ChatEmojiIconView emojiIconPrefab;
 
-        [SerializeField] Color ownMessageColor = new(0.85f, 0.95f, 0.7f);
-        [SerializeField] Color partnerMessageColor = new(0.95f, 0.9f, 0.75f);
+        [SerializeField] Sprite ownMessageSprite;
+        [SerializeField] Sprite partnerMessageSprite;
 
         public void SetEmoji(string emojiPayload, bool mine)
         {
             if (background != null)
-                background.color = mine ? ownMessageColor : partnerMessageColor;
+            {
+                Sprite sprite = mine ? ownMessageSprite : partnerMessageSprite;
+                if (sprite != null)
+                    background.sprite = sprite;
+                background.color = Color.white;
+            }
 
             var emojis = SplitPayload(emojiPayload);
             ClearIcons();
