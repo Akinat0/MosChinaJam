@@ -979,6 +979,46 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_text
+      value: Opponent Action
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontSize
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontStyle
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.37647063
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.6627451
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.86666673
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontSizeMax
+      value: 72
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_enableAutoSizing
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8358674952273274582, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4284525021
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
