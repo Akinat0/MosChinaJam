@@ -894,11 +894,11 @@ PlayerSettings:
   activeInputHandler: 0
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 939065e6-fa21-42bd-a456-de36e76cfc3d
+  cloudProjectId: 592580f5-fb7c-4a9a-aae3-9da650e47691
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
   projectName: MOSCHINAJAM
-  organizationId: vladislav-3777305
+  organizationId: akianto
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}

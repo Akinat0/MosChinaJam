@@ -75,6 +75,7 @@ namespace TradeSim.UI
         [SerializeField] string lobbySceneName = "Lobby";
 
         [SerializeField] ItemTooltipView tooltip;
+        [SerializeField] CraftRecipeListView recipeList;
         readonly List<ItemSlotView> _slots = new();
         readonly List<Image> _questIcons = new();
         readonly HashSet<PlayerNetworkState> _subscribedPlayers = new();
@@ -205,6 +206,7 @@ namespace TradeSim.UI
 
         void Start()
         {
+            recipeList?.Initialize(tooltip);
             if (handoffPanel != null)
                 handoffPanel.SetActive(false);
             BuildEmojiPicker();

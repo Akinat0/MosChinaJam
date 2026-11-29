@@ -69,6 +69,25 @@ namespace TradeSim.Core
             };
         }
 
+        public static List<CraftRecipe> GetAllRecipes()
+        {
+            var recipes = new List<CraftRecipe>();
+            var ids = new HashSet<string>();
+            for (int i = 0; i < LevelCount; i++)
+            {
+                var level = GetLevel(i);
+                if (level?.allowedRecipes == null) continue;
+                foreach (var recipe in level.allowedRecipes)
+                {
+                    if (recipe == null || recipe.ingredients == null || recipe.ingredients.Count != 2 ||
+                        recipe.ingredients[0] == null || recipe.ingredients[1] == null || recipe.result == null)
+                        continue;
+                    if (ids.Add(recipe.recipeId)) recipes.Add(recipe);
+                }
+            }
+            return recipes;
+        }
+
         public static void Build()
         {
             _items = Resources.Load<ItemDatabase>(ItemsResource);

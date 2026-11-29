@@ -764,6 +764,8 @@ namespace TradeSim.EditorTools
             var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Network/PlayerNetwork.prefab");
 
             Check("ItemSlot", itemSlot);
+            Check("CraftRecipeList", AssetDatabase.LoadAssetAtPath<CraftRecipeListView>("Assets/Prefabs/UI/CraftRecipeList.prefab"));
+            Check("CraftRecipeRow", AssetDatabase.LoadAssetAtPath<CraftRecipeRowView>("Assets/Prefabs/UI/CraftRecipeRow.prefab"));
             Check("ChatBubble", chatBubble);
             Check("EmojiButton", emojiButton);
             Check("ChatEmojiIcon", emojiIcon);
@@ -824,7 +826,7 @@ namespace TradeSim.EditorTools
                         "clearOfferButton", "confirmTradeButton",
                         "confirmTradeLabel", "tradeStatusText", "questIconsRoot", "questStatusText",
                         "questIconPrefab", "craftSlotA", "craftSlotB", "craftResult",
-                        "tooltip", "clearCraftButton", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
+                        "tooltip", "recipeList", "clearCraftButton", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
                         "emojiButtonPrefab", "chatComposeIcons", "chatEmojiIconPrefab", "sendChatButton",
                         "chatBackspaceButton", "passTurnButton", "handoffPanel", "handoffLabel", "handoffContinueButton",
                         "rootCanvas", "dragGhostPrefab", "winPanel", "winText", "nextLevelButton", "leaveToLobbyButton"

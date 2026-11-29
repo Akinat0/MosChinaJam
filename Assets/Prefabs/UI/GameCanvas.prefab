@@ -1735,6 +1735,7 @@ MonoBehaviour:
   leaveToLobbyButton: {fileID: 7982692253698721196}
   lobbySceneName: Lobby
   tooltip: {fileID: 7198902205023095955}
+  recipeList: {fileID: 7052689871303169785}
 --- !u!114 &8493785889004604798
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2403,6 +2404,7 @@ RectTransform:
   - {fileID: 8992712697465415008}
   - {fileID: 6634141493476033640}
   - {fileID: 5164737165616083281}
+  - {fileID: 5226277228196732718}
   m_Father: {fileID: 2795553611131466834}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.02, y: 0.04}
@@ -2900,7 +2902,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5164737165616083281
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5315,6 +5317,127 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!1001 &2118972797315783292
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4336509520190758199}
+    m_Modifications:
+    - target: {fileID: 71511637685485786, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_Name
+      value: CraftRecipeList
+      objectReference: {fileID: 0}
+    - target: {fileID: 5091638028295702261, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5091638028295702261, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0.94
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0.58
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+--- !u!224 &5226277228196732718 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6192288936335246674, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+  m_PrefabInstance: {fileID: 2118972797315783292}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7052689871303169785 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8973469100373986437, guid: 4435ca98e57b241ee9812ce3b3fa4356, type: 3}
+  m_PrefabInstance: {fileID: 2118972797315783292}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2196acb544324282b18bffa203b05c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.UI.CraftRecipeListView
 --- !u!1001 &2312327651662065448
 PrefabInstance:
   m_ObjectHideFlags: 0

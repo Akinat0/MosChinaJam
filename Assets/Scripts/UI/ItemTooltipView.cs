@@ -10,9 +10,9 @@ namespace TradeSim.UI
         [SerializeField] TMP_Text title;
         [SerializeField] TMP_Text description;
         RectTransform Rect => (RectTransform)transform;
-        ItemSlotView _owner;
+        Component _owner;
         public void Bind(TMP_Text nameText, TMP_Text body) { title = nameText; description = body; }
-        public void Show(ItemSlotView owner, string id)
+        public void Show(Component owner, string id)
         {
             if (!GameContent.TryGetItem(id, out var item)) return;
             _owner = owner;
@@ -23,7 +23,7 @@ namespace TradeSim.UI
             LayoutRebuilder.ForceRebuildLayoutImmediate(Rect);
             LateUpdate();
         }
-        public void Hide(ItemSlotView owner = null)
+        public void Hide(Component owner = null)
         {
             if (owner != null && owner != _owner) return;
             _owner = null;

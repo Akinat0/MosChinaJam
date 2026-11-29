@@ -72,6 +72,7 @@ namespace TradeSim.EditorTools
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+            CraftRecipePrefabBuilder.Install();
             AssetDatabase.SaveAssets();
         }
 
