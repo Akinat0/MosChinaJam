@@ -374,7 +374,8 @@ namespace TradeSim.UI
             if (confirmTradeButton == null)
                 return;
 
-            confirmTradeButton.interactable = hasAnyOffer && !_confirmInFlight && !IsHandoffBlocking();
+            confirmTradeButton.interactable = true;
+            confirmTradeButton.gameObject.SetActive(hasAnyOffer && !_confirmInFlight && !IsHandoffBlocking());
             if (confirmTradeLabel != null)
                 confirmTradeLabel.text = localConfirmed ? cancelConfirmText : confirmText;
         }
@@ -481,7 +482,7 @@ namespace TradeSim.UI
             _confirmInFlight = true;
             _desiredConfirm = desired;
             if (confirmTradeButton != null)
-                confirmTradeButton.interactable = false;
+                confirmTradeButton.gameObject.SetActive(false);
             player.RequestConfirmTradeServerRpc(desired, session.TradeEpoch.Value);
         }
 
