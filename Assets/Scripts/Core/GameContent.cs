@@ -217,6 +217,13 @@ namespace TradeSim.Core
             var item = ScriptableObject.CreateInstance<ItemDefinition>();
             item.itemId = id;
             item.displayName = displayName;
+            item.description = id switch
+            {
+                "orange" => "Сочный оранжевый фрукт.", "lemon" => "Кислый жёлтый фрукт.",
+                "box" => "Прочная коробка для сборки полезных вещей.", "screw" => "Металлический крепёж для сборки.",
+                "juicer" => "Инструмент для получения сока. Сохраняется после использования.",
+                "lemon_juice" => "Свежий сок из лимона.", "orange_juice" => "Свежий сок из апельсина.", _ => ""
+            };
             item.tag = tag ?? id;
             item.sprite = MakeCircleSprite(id, color);
             return item;

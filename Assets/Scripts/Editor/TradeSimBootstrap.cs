@@ -162,14 +162,16 @@ namespace TradeSim.EditorTools
         {
             string path = $"{ItemsPath}/Item_{id}.asset";
             var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
-            if (item == null)
+            bool isNew = item == null;
+            if (isNew)
             {
                 item = ScriptableObject.CreateInstance<ItemDefinition>();
                 AssetDatabase.CreateAsset(item, path);
             }
 
             item.itemId = id;
-            item.displayName = displayName;
+            if (isNew) item.displayName = displayName;
+            if (string.IsNullOrEmpty(item.description)) item.description = ItemSlotPrefabUpgrade.Description(id);
             item.tag = tag ?? id;
             item.sprite = CreateColorSprite(id, color);
             EditorUtility.SetDirty(item);

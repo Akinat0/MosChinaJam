@@ -7,6 +7,7 @@ namespace TradeSim.Core
     {
         public string itemId;
         public string displayName;
+        [TextArea(2, 6)] public string description;
         public Sprite sprite;
         public string tag;
     }

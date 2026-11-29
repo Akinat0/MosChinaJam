@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.ItemDefinition
   itemId: orange_juice
   displayName: "\u0421\u043E\u043A \u0430\u043F\u0435\u043B\u044C\u0441\u0438\u043D\u0430"
+  description: "\u0421\u0432\u0435\u0436\u0438\u0439 \u0441\u043E\u043A \u0438\u0437 \u0430\u043F\u0435\u043B\u044C\u0441\u0438\u043D\u0430."
   sprite: {fileID: 1088284764398661387, guid: b30cc225169b54b8085540f0edc3cb35, type: 3}
   tag: orange_juice

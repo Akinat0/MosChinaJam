@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.ItemDefinition
   itemId: screw
   displayName: "\u0412\u0438\u043D\u0442"
+  description: "\u041C\u0435\u0442\u0430\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043A\u0440\u0435\u043F\u0451\u0436 \u0434\u043B\u044F \u0441\u0431\u043E\u0440\u043A\u0438."
   sprite: {fileID: 1429817519544748392, guid: d0b803dece3ea477cb0b32fa4a98bc0c, type: 3}
   tag: screw

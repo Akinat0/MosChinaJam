@@ -328,7 +328,7 @@ namespace TradeSim.Network
 
         public void ServerTryExecuteTrade()
         {
-            if (!IsServer || level == null)
+            if (!IsServer || level == null || LevelComplete.Value)
                 return;
 
             PlayerNetworkState seatA = GetPlayerBySeat(0);
@@ -352,39 +352,10 @@ namespace TradeSim.Network
             if (!seatA.TradeConfirmed.Value || !seatB.TradeConfirmed.Value)
                 return;
 
-            if (aGives && !seatA.ServerHasItem(offerA))
-                return;
-            if (bGives && !seatB.ServerHasItem(offerB))
-                return;
-
-            if (aGives && !bGives && seatB.ServerFindEmptySlot() < 0)
-                return;
-            if (bGives && !aGives && seatA.ServerFindEmptySlot() < 0)
-                return;
-
-            if (aGives)
-                seatA.ServerRemoveItem(offerA);
-            if (bGives)
-                seatB.ServerRemoveItem(offerB);
-
-            bool ok = true;
-            if (aGives)
-                ok &= seatB.ServerTryAddItem(offerA);
-            if (ok && bGives)
-                ok &= seatA.ServerTryAddItem(offerB);
-
-            if (!ok)
-            {
-                if (aGives)
-                    seatA.ServerTryAddItem(offerA);
-                if (bGives)
-                    seatB.ServerTryAddItem(offerB);
-                if (aGives)
-                    seatB.ServerRemoveItem(offerA);
-                if (bGives)
-                    seatA.ServerRemoveItem(offerB);
-                return;
-            }
+            if (aGives && seatB.ServerFindEmptySlot() < 0) return;
+            if (bGives && seatA.ServerFindEmptySlot() < 0) return;
+            if (aGives) seatB.ServerTryAddItem(offerA);
+            if (bGives) seatA.ServerTryAddItem(offerB);
 
             seatA.OfferedItemId.Value = default;
             seatB.OfferedItemId.Value = default;
@@ -394,13 +365,6 @@ namespace TradeSim.Network
             seatA.RefreshQuestServer();
             seatB.RefreshQuestServer();
             NotifyTradeClientsClientRpc();
-        }
-
-        public void ServerTryCraft(PlayerNetworkState player, string ingredientA, string ingredientB)
-        {
-            if (!IsServer || level == null || player == null)
-                return;
-            Gameplay.CraftSystem.TryCraft(player, level, ingredientA, ingredientB);
         }
 
         public void ServerReceiveEmoji(ulong senderId, string emojiPayload)

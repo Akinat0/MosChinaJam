@@ -10,6 +10,9 @@ namespace TradeSim.Network
     public class PlayerNetworkState : NetworkBehaviour
     {
         public NetworkList<FixedString64Bytes> Inventory = new();
+        public NetworkList<FixedString64Bytes> CraftSlots = new();
+        public NetworkList<bool> QuestSubmitted = new();
+        public bool OperationPending { get; private set; }
         public NetworkVariable<bool> QuestComplete = new();
         public NetworkVariable<bool> TradeConfirmed = new();
         public NetworkVariable<FixedString64Bytes> OfferedItemId = new();
@@ -28,10 +31,12 @@ namespace TradeSim.Network
         public override void OnNetworkSpawn()
         {
             Inventory.OnListChanged += OnInventoryChanged;
-
-            if (IsServer)
-                ServerAssignSeatIfNeeded();
-
+            CraftSlots.OnListChanged += OnInventoryChanged;
+            QuestSubmitted.OnListChanged += OnQuestChanged;
+            OfferedItemId.OnValueChanged += OnOfferChanged;
+            QuestComplete.OnValueChanged += OnFlagChanged;
+            TradeConfirmed.OnValueChanged += OnFlagChanged;
+            if (IsServer) ServerAssignSeatIfNeeded();
             GameSession.Instance?.RegisterPlayer(this);
             if (IsOwner)
                 LocalPlayerSpawned?.Invoke(this);
@@ -95,8 +100,18 @@ namespace TradeSim.Network
         public override void OnNetworkDespawn()
         {
             Inventory.OnListChanged -= OnInventoryChanged;
+            CraftSlots.OnListChanged -= OnInventoryChanged;
+            QuestSubmitted.OnListChanged -= OnQuestChanged;
+            OfferedItemId.OnValueChanged -= OnOfferChanged;
+            QuestComplete.OnValueChanged -= OnFlagChanged;
+            TradeConfirmed.OnValueChanged -= OnFlagChanged;
+            OperationPending = false;
             GameSession.Instance?.UnregisterPlayer(this);
         }
+
+        void OnFlagChanged(bool previous, bool current) => InventoryChanged?.Invoke();
+        void OnQuestChanged(NetworkListEvent<bool> change) => InventoryChanged?.Invoke();
+        void OnOfferChanged(FixedString64Bytes oldValue, FixedString64Bytes newValue) => InventoryChanged?.Invoke();
 
         void OnInventoryChanged(NetworkListEvent<FixedString64Bytes> changeEvent)
         {
@@ -110,6 +125,13 @@ namespace TradeSim.Network
                 return;
 
             RoleLoadout loadout = session.Level.GetLoadout(UsesHostLoadout);
+            OperationPending = false;
+            OfferedItemId.Value = default;
+            CraftSlots.Clear();
+            CraftSlots.Add(default);
+            CraftSlots.Add(default);
+            QuestSubmitted.Clear();
+            foreach (var needed in loadout.questItems) QuestSubmitted.Add(false);
             Inventory.Clear();
 
             int slots = session.Level.maxSlots;
@@ -202,33 +224,136 @@ namespace TradeSim.Network
                 return;
 
             RoleLoadout loadout = session.Level.GetLoadout(UsesHostLoadout);
-            bool complete = true;
-            foreach (ItemDefinition needed in loadout.questItems)
-            {
-                if (needed == null || !ServerHasItem(needed.itemId))
-                {
-                    complete = false;
-                    break;
-                }
-            }
+            bool complete = QuestSubmitted.Count == loadout.questItems.Count;
+            for (int i = 0; i < QuestSubmitted.Count; i++)
+                complete &= QuestSubmitted[i];
 
             QuestComplete.Value = complete;
             session.ServerCheckWin();
         }
 
-        [ServerRpc]
-        public void RequestSelectOfferServerRpc(FixedString64Bytes itemId)
+        // Inventory addresses are their indices; other containers have stable reserved addresses.
+        public const int CraftA = 100, CraftB = 101, Offer = 200, Quest = 300, Result = 400, PartnerOffer = 500;
+
+        public bool IsWritableSlot(int address) =>
+            (address >= 0 && address < Inventory.Count) ||
+            ((address == CraftA || address == CraftB) && CraftSlots.Count == 2) || address == Offer;
+
+        public string ReadSlot(int address)
         {
-            if (TradeConfirmed.Value)
-                return;
+            if (address >= 0 && address < Inventory.Count) return ItemIds.Normalize(Inventory[address]);
+            if ((address == CraftA || address == CraftB) && CraftSlots.Count == 2)
+                return ItemIds.Normalize(CraftSlots[address - CraftA]);
+            return address == Offer ? ItemIds.Normalize(OfferedItemId.Value) : string.Empty;
+        }
 
-            string id = ItemIds.Normalize(itemId);
-            if (!string.IsNullOrEmpty(id) && !ServerHasItem(id))
-                return;
+        void WriteSlot(int address, string id)
+        {
+            FixedString64Bytes value = string.IsNullOrEmpty(id) ? default : new FixedString64Bytes(id);
+            if (address < Inventory.Count) Inventory[address] = value;
+            else if (address == Offer) OfferedItemId.Value = value;
+            else CraftSlots[address - CraftA] = value;
+        }
 
-            OfferedItemId.Value = string.IsNullOrEmpty(id) ? default : new FixedString64Bytes(id);
-            GameSession.Instance?.ServerClearTradeConfirmations();
-            GameSession.Instance?.ServerOnOfferChanged();
+        public void RequestMove(int source, int target)
+        {
+            if (!IsOwner || OperationPending) return;
+            OperationPending = true;
+            RequestMoveServerRpc(source, target, new FixedString64Bytes(
+                source == Result ? CraftPreview()?.result.itemId ?? "" : ReadSlot(source)),
+                new FixedString64Bytes(ReadSlot(target)));
+        }
+
+        public TradeSim.Core.CraftRecipe CraftPreview() => CraftSlots.Count == 2
+            ? TradeSim.Gameplay.CraftSystem.FindRecipe(GameSession.Instance?.Level, ReadSlot(CraftA), ReadSlot(CraftB)) : null;
+
+        public bool ServerMove(int source, int target, string expectedSource, string expectedTarget)
+        {
+            if (!IsServer || GameSession.Instance == null || GameSession.Instance.LevelComplete.Value || source == target)
+                return false;
+            if ((source == Offer || target == Offer) && TradeConfirmed.Value) return false;
+            if (source == Result)
+                return ServerTakeCraft(target, expectedSource);
+            if (!IsWritableSlot(source)) return false;
+            string item = ReadSlot(source);
+            if (string.IsNullOrEmpty(item) || item != expectedSource) return false;
+            var loadout = GameSession.Instance.Level.GetLoadout(UsesHostLoadout);
+            int questIndex = target - Quest;
+            if (questIndex >= 0 && questIndex < loadout.questItems.Count)
+            {
+                if (questIndex >= QuestSubmitted.Count || QuestSubmitted[questIndex] ||
+                    loadout.questItems[questIndex]?.itemId != item) return false;
+                WriteSlot(source, null);
+                QuestSubmitted[questIndex] = true;
+                FinishMove(source, target);
+                return true;
+            }
+            if (!IsWritableSlot(target) || ReadSlot(target) != expectedTarget) return false;
+            string other = ReadSlot(target);
+            WriteSlot(source, other);
+            WriteSlot(target, item);
+            FinishMove(source, target);
+            return true;
+        }
+
+        bool ServerTakeCraft(int target, string expectedResult)
+        {
+            if (target < 0 || target >= Inventory.Count || !string.IsNullOrEmpty(ReadSlot(target))) return false;
+            var recipe = CraftPreview();
+            if (recipe == null || recipe.result.itemId != expectedResult) return false;
+            for (int i = 0; i < 2; i++)
+            {
+                GameContent.TryGetItem(ReadSlot(CraftA + i), out var ingredient);
+                if (ingredient == null || ingredient.tag != "tool") WriteSlot(CraftA + i, null);
+            }
+            WriteSlot(target, recipe.result.itemId);
+            FinishMove(Result, target);
+            return true;
+        }
+
+        void FinishMove(int source, int target)
+        {
+            if (source == Offer || target == Offer)
+            {
+                GameSession.Instance.ServerBumpTradeEpoch();
+                GameSession.Instance.ServerClearTradeConfirmations();
+                GameSession.Instance.ServerOnOfferChanged();
+            }
+            RefreshQuestServer();
+        }
+
+        [ServerRpc]
+        void RequestMoveServerRpc(int source, int target, FixedString64Bytes expectedSource, FixedString64Bytes expectedTarget)
+        {
+            ServerMove(source, target, expectedSource.ToString(), expectedTarget.ToString());
+            MoveFinishedClientRpc(new ClientRpcParams { Send = new ClientRpcSendParams { TargetClientIds = new[] { OwnerClientId } } });
+        }
+
+        [ClientRpc]
+        void MoveFinishedClientRpc(ClientRpcParams clientRpcParams = default)
+        {
+            OperationPending = false;
+            InventoryChanged?.Invoke();
+        }
+
+        public void RequestReturnSlots(bool craft)
+        {
+            if (!IsOwner || OperationPending) return;
+            OperationPending = true;
+            ReturnSlotsServerRpc(craft);
+        }
+
+        [ServerRpc]
+        void ReturnSlotsServerRpc(bool craft)
+        {
+            int first = craft ? CraftA : Offer, last = craft ? CraftB : Offer;
+            for (int source = first; source <= last; source++)
+            {
+                int target = ServerFindEmptySlot();
+                if (target < 0) break;
+                ServerMove(source, target, ReadSlot(source), "");
+            }
+            MoveFinishedClientRpc(new ClientRpcParams { Send = new ClientRpcSendParams { TargetClientIds = new[] { OwnerClientId } } });
         }
 
         [ServerRpc]
@@ -245,12 +370,6 @@ namespace TradeSim.Network
             TradeConfirmed.Value = confirmed;
             session.ServerOnOfferChanged();
             session.ServerTryExecuteTrade();
-        }
-
-        [ServerRpc]
-        public void RequestCraftServerRpc(FixedString64Bytes ingredientA, FixedString64Bytes ingredientB)
-        {
-            GameSession.Instance?.ServerTryCraft(this, ingredientA.ToString(), ingredientB.ToString());
         }
 
         [ServerRpc]

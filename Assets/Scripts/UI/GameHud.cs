@@ -74,6 +74,7 @@ namespace TradeSim.UI
         [SerializeField] Button leaveToLobbyButton;
         [SerializeField] string lobbySceneName = "Lobby";
 
+        [SerializeField] ItemTooltipView tooltip;
         readonly List<ItemSlotView> _slots = new();
         readonly List<Image> _questIcons = new();
         readonly HashSet<PlayerNetworkState> _subscribedPlayers = new();
@@ -81,11 +82,6 @@ namespace TradeSim.UI
         const int MaxPendingEmojis = 10;
         static readonly Color OfferConfirmedGreen = new(0.45f, 0.85f, 0.45f, 1f);
 
-        string _pendingOfferId;
-        string _craftA;
-        string _craftB;
-        int _craftIndexA = -1;
-        int _craftIndexB = -1;
         readonly List<string> _pendingEmojis = new();
         bool _emojiBuilt;
         bool _wired;
@@ -197,6 +193,7 @@ namespace TradeSim.UI
 
         void OnDisable()
         {
+            tooltip?.Hide();
             PlayerNetworkState.LocalPlayerSpawned -= OnLocalPlayer;
             PlayerNetworkState.InventoryChanged -= RefreshAll;
             GameSession.ChatUpdated -= RefreshChat;
@@ -217,32 +214,19 @@ namespace TradeSim.UI
 
         void WireButtons()
         {
-            if (_wired || clearOfferButton == null)
-                return;
+            if (_wired || clearOfferButton == null) return;
             _wired = true;
-
             clearOfferButton.onClick.AddListener(ClearOffer);
             confirmTradeButton.onClick.AddListener(ConfirmTrade);
-            craftButton.onClick.AddListener(DoCraft);
             clearCraftButton.onClick.AddListener(ClearCraft);
-            if (myOfferButton != null)
-                myOfferButton.onClick.AddListener(OnOfferSlotClicked);
-            if (leaveToLobbyButton != null)
-                leaveToLobbyButton.onClick.AddListener(LeaveToLobby);
-            if (sendChatButton != null)
-                sendChatButton.onClick.AddListener(SendPendingEmoji);
-            if (chatBackspaceButton != null)
-                chatBackspaceButton.onClick.AddListener(BackspaceEmoji);
-            if (nextLevelButton != null)
-                nextLevelButton.onClick.AddListener(RequestNextLevel);
-            if (passTurnButton != null)
-                passTurnButton.onClick.AddListener(PassTurn);
-            if (handoffContinueButton != null)
-                handoffContinueButton.onClick.AddListener(DismissHandoff);
-            if (craftDropA != null)
-                craftDropA.Dropped = id => OnCraftDropped(true, id);
-            if (craftDropB != null)
-                craftDropB.Dropped = id => OnCraftDropped(false, id);
+            if (craftButton != null) craftButton.gameObject.SetActive(false);
+            if (myOfferButton != null) myOfferButton.gameObject.SetActive(false);
+            leaveToLobbyButton?.onClick.AddListener(LeaveToLobby);
+            sendChatButton?.onClick.AddListener(SendPendingEmoji);
+            nextLevelButton?.onClick.AddListener(RequestNextLevel);
+            chatBackspaceButton?.onClick.AddListener(BackspaceEmoji);
+            passTurnButton?.onClick.AddListener(PassTurn);
+            handoffContinueButton?.onClick.AddListener(DismissHandoff);
         }
 
         void OnTradeStateChanged()
@@ -253,8 +237,9 @@ namespace TradeSim.UI
 
         void OnActiveSeatChanged()
         {
-            ClearCraft();
-            _pendingOfferId = null;
+            ItemSlotView.CancelActiveDrag();
+            tooltip?.Hide();
+            _confirmInFlight = false;
             _pendingEmojis.Clear();
             RefreshComposePreview();
             RefreshHotseatChrome();
@@ -263,9 +248,9 @@ namespace TradeSim.UI
 
         void OnLevelChanged()
         {
-            ClearCraft();
-            _pendingOfferId = null;
             _confirmInFlight = false;
+            ItemSlotView.CancelActiveDrag();
+            tooltip?.Hide();
             RefreshAll();
         }
 
@@ -309,7 +294,7 @@ namespace TradeSim.UI
 
         void OnLocalOfferChanged(FixedString64Bytes _, FixedString64Bytes __)
         {
-            _pendingOfferId = null;
+
             RefreshTrade();
         }
 
@@ -338,6 +323,25 @@ namespace TradeSim.UI
                 view.gameObject.SetActive(true);
                 view.Setup(emoji, SelectEmoji);
             }
+        }
+
+        void SetupImageSlot(Image image, int address, string id, bool canDrag)
+        {
+            var slot = image != null ? image.GetComponentInParent<ItemSlotView>() : null;
+            if (slot != null) SetupSlot(slot, address, id, canDrag);
+        }
+        void SetupSlot(ItemSlotView slot, int address, string id, bool canDrag)
+        {
+            slot.Configure(address, canDrag, rootCanvas, dragGhostPrefab, tooltip, OnSlotDrop);
+            slot.SetItem(id);
+        }
+        void OnSlotDrop(int source, int target)
+        {
+            if (IsHandoffBlocking()) return;
+            if (target == PlayerNetworkState.PartnerOffer || target == PlayerNetworkState.Result) return;
+            var player = GameSession.Instance?.GetLocalPlayer();
+            if (source == PlayerNetworkState.Result && (target < 0 || player == null || target >= player.Inventory.Count)) return;
+            player?.RequestMove(source, target);
         }
 
         void RefreshAll()
@@ -389,160 +393,25 @@ namespace TradeSim.UI
         {
             while (_slots.Count < count)
             {
-                ItemSlotView slot = Instantiate(itemSlotPrefab, inventoryGrid);
+                var slot = Instantiate(itemSlotPrefab, inventoryGrid);
                 slot.gameObject.SetActive(true);
-                int index = _slots.Count;
-                if (slot.Drag != null)
-                {
-                    slot.Drag.Clicked = _ => OnInventoryClicked(index);
-                    slot.Drag.SetDragCanvas(rootCanvas);
-                }
-
                 _slots.Add(slot);
             }
         }
 
-        bool IsHandoffBlocking()
-        {
-            return handoffPanel != null && handoffPanel.activeSelf;
-        }
-
-        bool IsLocalConfirmed()
-        {
-            var local = GameSession.Instance?.GetLocalPlayer();
-            return local != null && local.TradeConfirmed.Value;
-        }
-
-        void OnInventoryClicked(int index)
-        {
-            if (IsHandoffBlocking())
-                return;
-            var player = GameSession.Instance?.GetLocalPlayer();
-            if (player == null || index >= player.Inventory.Count)
-                return;
-
-            string itemId = ItemIds.Normalize(player.Inventory[index]);
-            if (string.IsNullOrEmpty(itemId))
-                return;
-
-            if (GetLocalOfferId() == itemId)
-            {
-                ClearOffer();
-                return;
-            }
-
-            PutInTrade(itemId);
-        }
-
-        void OnOfferSlotClicked()
-        {
-            if (IsHandoffBlocking())
-                return;
-            if (string.IsNullOrEmpty(GetLocalOfferId()))
-                return;
-            ClearOffer();
-        }
-
-        void PutInTrade(string itemId)
-        {
-            if (IsLocalConfirmed())
-                return;
-            var player = GameSession.Instance?.GetLocalPlayer();
-            if (player == null)
-                return;
-
-            _pendingOfferId = itemId;
-            player.RequestSelectOfferServerRpc(new FixedString64Bytes(itemId));
-            RefreshTrade();
-        }
-
-        string GetLocalOfferId()
-        {
-            var local = GameSession.Instance?.GetLocalPlayer();
-            string networked = local != null ? ItemIds.Normalize(local.OfferedItemId.Value) : string.Empty;
-            if (!string.IsNullOrEmpty(networked))
-                return networked;
-            return _pendingOfferId ?? string.Empty;
-        }
-
-        void OnCraftDropped(bool isSlotA, string itemId)
-        {
-            if (IsHandoffBlocking())
-                return;
-            string id = ItemIds.Normalize(itemId);
-            int index = ItemDragSource.ActiveInventoryIndex;
-            if (string.IsNullOrEmpty(id) || index < 0)
-                return;
-
-            if (isSlotA && index == _craftIndexB)
-                return;
-            if (!isSlotA && index == _craftIndexA)
-                return;
-
-            if (isSlotA)
-            {
-                _craftA = id;
-                _craftIndexA = index;
-            }
-            else
-            {
-                _craftB = id;
-                _craftIndexB = index;
-            }
-
-            RefreshCraftVisuals();
-            RefreshInventory();
-        }
+        bool IsHandoffBlocking() => handoffPanel != null && handoffPanel.activeSelf;
+        bool IsLocalConfirmed() => GameSession.Instance?.GetLocalPlayer()?.TradeConfirmed.Value == true;
 
         void RefreshInventory()
         {
             var player = GameSession.Instance?.GetLocalPlayer();
-            if (player == null || inventoryGrid == null || itemSlotPrefab == null)
-                return;
-
-            ValidateCraftAgainstInventory(player);
+            if (player == null) return;
             EnsureInventorySlots(player.Inventory.Count);
-            for (int i = 0; i < player.Inventory.Count; i++)
+            for (int i = 0; i < _slots.Count; i++)
             {
-                string id = ItemIds.Normalize(player.Inventory[i]);
-                _slots[i].SetItem(id);
-                if (_slots[i].Drag != null)
-                {
-                    _slots[i].Drag.InventoryIndex = i;
-                    int captured = i;
-                    _slots[i].Drag.Clicked = _ => OnInventoryClicked(captured);
-                }
-
-                bool usedInCraft = i == _craftIndexA || i == _craftIndexB;
-                if (_slots[i].Drag != null)
-                    _slots[i].Drag.Locked = usedInCraft;
-                _slots[i].SetOccupied(usedInCraft);
+                _slots[i].gameObject.SetActive(i < player.Inventory.Count);
+                if (i < player.Inventory.Count) SetupSlot(_slots[i], i, player.ReadSlot(i), true);
             }
-        }
-
-        void ValidateCraftAgainstInventory(PlayerNetworkState player)
-        {
-            if (_craftIndexA >= 0)
-            {
-                if (_craftIndexA >= player.Inventory.Count ||
-                    ItemIds.Normalize(player.Inventory[_craftIndexA]) != _craftA)
-                {
-                    _craftA = null;
-                    _craftIndexA = -1;
-                }
-            }
-
-            if (_craftIndexB >= 0)
-            {
-                if (_craftIndexB >= player.Inventory.Count ||
-                    ItemIds.Normalize(player.Inventory[_craftIndexB]) != _craftB)
-                {
-                    _craftB = null;
-                    _craftIndexB = -1;
-                }
-            }
-
-            RefreshCraftVisuals();
         }
 
         void RefreshTrade()
@@ -553,19 +422,14 @@ namespace TradeSim.UI
             var partner = session?.GetPartner();
 
             string localOffer = local != null ? ItemIds.Normalize(local.OfferedItemId.Value) : string.Empty;
-            if (!string.IsNullOrEmpty(localOffer))
-                _pendingOfferId = null;
-            else if (!string.IsNullOrEmpty(_pendingOfferId))
-                localOffer = _pendingOfferId;
-
             string partnerOffer = partner != null ? ItemIds.Normalize(partner.OfferedItemId.Value) : string.Empty;
             bool localConfirmed = local != null && local.TradeConfirmed.Value;
             bool partnerConfirmed = partner != null && partner.TradeConfirmed.Value;
 
             bool hasAnyOffer = !string.IsNullOrEmpty(localOffer) || !string.IsNullOrEmpty(partnerOffer);
 
-            ItemSlotView.ApplyIcon(myOfferImage, localOffer);
-            ItemSlotView.ApplyIcon(partnerOfferImage, partnerOffer);
+            SetupImageSlot(myOfferImage, PlayerNetworkState.Offer, localOffer, true);
+            SetupImageSlot(partnerOfferImage, PlayerNetworkState.PartnerOffer, partnerOffer, false);
             if (myOfferSlotBg != null)
                 myOfferSlotBg.color = UiFactory.SlotTan;
             if (partnerOfferSlotBg != null)
@@ -604,90 +468,34 @@ namespace TradeSim.UI
 
         void RefreshQuest()
         {
-            var session = GameSession.Instance;
-            var local = session?.GetLocalPlayer();
-            if (session?.Level == null || questIconsRoot == null || questIconPrefab == null)
-                return;
-
-            bool usesHostLoadout = local == null || local.UsesHostLoadout;
-            RoleLoadout loadout = session.Level.GetLoadout(usesHostLoadout);
-
+            var player = GameSession.Instance?.GetLocalPlayer();
+            var level = GameSession.Instance?.Level;
+            if (player == null || level == null) return;
+            var loadout = level.GetLoadout(player.UsesHostLoadout);
             while (_questIcons.Count < loadout.questItems.Count)
             {
-                Image icon = Instantiate(questIconPrefab, questIconsRoot);
-                icon.gameObject.SetActive(true);
-                _questIcons.Add(icon);
+                var slot = Instantiate(itemSlotPrefab, questIconsRoot);
+                slot.gameObject.SetActive(true);
+                _questIcons.Add(slot.Icon);
             }
-
             for (int i = 0; i < _questIcons.Count; i++)
-                _questIcons[i].gameObject.SetActive(i < loadout.questItems.Count);
-
-            for (int i = 0; i < loadout.questItems.Count; i++)
             {
-                ItemDefinition needed = loadout.questItems[i];
-                Image image = _questIcons[i];
-                if (needed == null)
-                {
-                    image.enabled = false;
-                    continue;
-                }
-
-                image.enabled = true;
-                image.sprite = needed.sprite;
-                image.preserveAspect = true;
-
-                bool has = false;
-                if (local != null)
-                {
-                    string neededId = ItemIds.Normalize(needed.itemId);
-                    for (int s = 0; s < local.Inventory.Count; s++)
-                    {
-                        if (ItemIds.Normalize(local.Inventory[s]) == neededId)
-                        {
-                            has = true;
-                            break;
-                        }
-                    }
-                }
-
-                image.color = has ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+                var slot = _questIcons[i].GetComponentInParent<ItemSlotView>();
+                slot.gameObject.SetActive(i < loadout.questItems.Count);
+                if (i >= loadout.questItems.Count) continue;
+                SetupSlot(slot, PlayerNetworkState.Quest + i, loadout.questItems[i]?.itemId, false);
+                slot.Icon.color = i < player.QuestSubmitted.Count && player.QuestSubmitted[i] ? Color.white : new Color(1,1,1,0.35f);
             }
-
-            if (questStatusText != null)
-                questStatusText.text = local != null && local.QuestComplete.Value ? "Задание выполнено" : "Собери нужный предмет";
+            questStatusText.text = player.QuestComplete.Value ? "Задание выполнено" : "Перетащи нужный предмет в задание";
         }
 
         void RefreshCraftVisuals()
         {
-            ItemSlotView.ApplyIcon(craftSlotA, _craftA);
-            ItemSlotView.ApplyIcon(craftSlotB, _craftB);
-
-            Sprite resultSprite = null;
-            var level = GameSession.Instance?.Level;
-            if (level != null && !string.IsNullOrEmpty(_craftA) && !string.IsNullOrEmpty(_craftB))
-            {
-                foreach (CraftRecipe recipe in level.allowedRecipes)
-                {
-                    if (recipe?.ingredients == null || recipe.ingredients.Count < 2 || recipe.result == null)
-                        continue;
-                    string a = recipe.ingredients[0]?.itemId;
-                    string b = recipe.ingredients[1]?.itemId;
-                    if ((a == _craftA && b == _craftB) || (a == _craftB && b == _craftA))
-                    {
-                        resultSprite = recipe.result.sprite;
-                        break;
-                    }
-                }
-            }
-
-            if (craftResult != null)
-            {
-                craftResult.sprite = resultSprite;
-                craftResult.enabled = resultSprite != null;
-            }
-
-            if (craftButton != null)
-                craftButton.interactable = resultSprite != null && !IsHandoffBlocking();
+            var player = GameSession.Instance?.GetLocalPlayer();
+            if (player == null) return;
+            SetupImageSlot(craftSlotA, PlayerNetworkState.CraftA, player.ReadSlot(PlayerNetworkState.CraftA), true);
+            SetupImageSlot(craftSlotB, PlayerNetworkState.CraftB, player.ReadSlot(PlayerNetworkState.CraftB), true);
+            SetupImageSlot(craftResult, PlayerNetworkState.Result, player.CraftPreview()?.result.itemId, true);
         }
 
         void RefreshChat()
@@ -744,13 +552,8 @@ namespace TradeSim.UI
 
         void ClearOffer()
         {
-            if (IsHandoffBlocking() || IsLocalConfirmed())
-                return;
-            var player = GameSession.Instance?.GetLocalPlayer();
-            _pendingOfferId = null;
-            player?.RequestSelectOfferServerRpc(default);
-            ItemSlotView.ApplyIcon(myOfferImage, null);
-            RefreshTrade();
+            if (IsHandoffBlocking() || IsLocalConfirmed()) return;
+            GameSession.Instance?.GetLocalPlayer()?.RequestReturnSlots(false);
         }
 
         void ConfirmTrade()
@@ -775,25 +578,10 @@ namespace TradeSim.UI
             player.RequestConfirmTradeServerRpc(desired, session.TradeEpoch.Value);
         }
 
-        void DoCraft()
-        {
-            if (IsHandoffBlocking())
-                return;
-            var player = GameSession.Instance?.GetLocalPlayer();
-            if (player == null || string.IsNullOrEmpty(_craftA) || string.IsNullOrEmpty(_craftB))
-                return;
-            player.RequestCraftServerRpc(new FixedString64Bytes(_craftA), new FixedString64Bytes(_craftB));
-            ClearCraft();
-        }
-
         void ClearCraft()
         {
-            _craftA = null;
-            _craftB = null;
-            _craftIndexA = -1;
-            _craftIndexB = -1;
-            RefreshCraftVisuals();
-            RefreshInventory();
+            if (IsHandoffBlocking()) return;
+            GameSession.Instance?.GetLocalPlayer()?.RequestReturnSlots(true);
         }
 
         void SelectEmoji(string emoji)

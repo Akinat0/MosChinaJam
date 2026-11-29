@@ -43,6 +43,7 @@ namespace TradeSim.EditorTools
             WireGameScene(gameCanvas);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            ItemSlotPrefabUpgrade.Apply();
             string report = ValidateAll();
             Debug.Log(report);
             if (report.Contains("MISSING:"))
@@ -195,7 +196,6 @@ namespace TradeSim.EditorTools
             root.SetActive(false);
 
             string path = $"{UiPrefabFolder}/ItemSlot.prefab";
-            AssetDatabase.DeleteAsset(path);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             var viewResult = prefab.GetComponent<ItemSlotView>();
@@ -254,7 +254,6 @@ namespace TradeSim.EditorTools
             root.SetActive(false);
 
             string path = $"{UiPrefabFolder}/ChatBubble.prefab";
-            AssetDatabase.DeleteAsset(path);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             var viewResult = prefab.GetComponent<ChatBubbleView>();
@@ -301,7 +300,6 @@ namespace TradeSim.EditorTools
             root.SetActive(false);
 
             string path = $"{UiPrefabFolder}/EmojiButton.prefab";
-            AssetDatabase.DeleteAsset(path);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
             var viewResult = prefab.GetComponent<EmojiButtonView>();
@@ -823,10 +821,10 @@ namespace TradeSim.EditorTools
                     {
                         "inventoryGrid", "itemSlotPrefab", "myOfferImage", "partnerOfferImage", "myOfferSlotBg",
                         "partnerOfferSlotBg", "myOfferConfirmHighlight", "partnerOfferConfirmHighlight",
-                        "myOfferButton", "clearOfferButton", "confirmTradeButton",
+                        "clearOfferButton", "confirmTradeButton",
                         "confirmTradeLabel", "tradeStatusText", "questIconsRoot", "questStatusText",
-                        "questIconPrefab", "craftSlotA", "craftSlotB", "craftResult", "craftDropA", "craftDropB",
-                        "craftButton", "clearCraftButton", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
+                        "questIconPrefab", "craftSlotA", "craftSlotB", "craftResult",
+                        "tooltip", "clearCraftButton", "chatContent", "chatScroll", "chatBubblePrefab", "emojiGrid",
                         "emojiButtonPrefab", "chatComposeIcons", "chatEmojiIconPrefab", "sendChatButton",
                         "chatBackspaceButton", "passTurnButton", "handoffPanel", "handoffLabel", "handoffContinueButton",
                         "rootCanvas", "dragGhostPrefab", "winPanel", "winText", "nextLevelButton", "leaveToLobbyButton"
