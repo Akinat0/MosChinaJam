@@ -395,6 +395,7 @@ GameObject:
   - component: {fileID: 8329621228651041986}
   - component: {fileID: 6679861633950526701}
   - component: {fileID: 8493785889004604798}
+  - component: {fileID: 6584933734744362794}
   m_Layer: 0
   m_Name: GameCanvas
   m_TagString: Untagged
@@ -561,6 +562,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TradeSim.UI.GameSceneInstaller
   gameHud: {fileID: 6679861633950526701}
   gameSessionPrefab: {fileID: 7183446426279271263, guid: aebf3d779c1034d26b292fe848931155, type: 3}
+--- !u!114 &6584933734744362794
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3314222486023825748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c45dba315b4c4936bc877a193673239, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.UI.OpponentActivityView
+  label: {fileID: 8358674952273274582}
+  canvas: {fileID: 8715357475293571185}
+  inventoryZone: {fileID: 4257175066404704241}
+  craftZone: {fileID: 4336509520190758199}
+  tradeZone: {fileID: 937983953092290618}
+  chatZones:
+  - {fileID: 6499567539232513104}
+  - {fileID: 3317583525364942890}
+  - {fileID: 7843800514454812896}
+  blockingPanels:
+  - {fileID: 3089136804393682376}
+  - {fileID: 8866294204282369245}
+  hostRoleName: "\u0420\u0443\u0441\u0441\u043A\u0438\u0439"
+  clientRoleName: "\u041A\u0438\u0442\u0430\u0435\u0446"
+  idleText: "{0} \u0434\u0443\u043C\u0430\u0435\u0442"
+  inventoryText: "{0} \u0441\u043C\u043E\u0442\u0440\u0438\u0442 \u0432 \u0438\u043D\u0432\u0435\u043D\u0442\u0430\u0440\u044C"
+  craftText: "{0} \u0434\u0443\u043C\u0430\u0435\u0442, \u0447\u0442\u043E \u0441\u043E\u0437\u0434\u0430\u0442\u044C"
+  tradeText: "{0} \u0434\u0443\u043C\u0430\u0435\u0442, \u0447\u0442\u043E \u043E\u0431\u043C\u0435\u043D\u044F\u0442\u044C"
+  emojiText: "{0} \u0432\u044B\u0431\u0438\u0440\u0430\u0435\u0442 \u044D\u043C\u043E\u0434\u0437\u0438"
 --- !u!1 &4330040865044763276
 GameObject:
   m_ObjectHideFlags: 0
@@ -741,13 +773,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Opponent Action
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -819,6 +851,41 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &4644899968056607045
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 937983953092290618}
+  m_Layer: 0
+  m_Name: ActivityArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &937983953092290618
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4644899968056607045}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6922954594689833262}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.02}
+  m_AnchorMax: {x: 1, y: 0.4}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &6430085890272888834
 GameObject:
   m_ObjectHideFlags: 0
@@ -1208,7 +1275,7 @@ RectTransform:
   m_GameObject: {fileID: 8404146398100693544}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2218104432747468576}
@@ -1780,9 +1847,24 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3320445378508165163, guid: e708f34f4185946c0b70a41c3943f884, type: 3}
   m_PrefabInstance: {fileID: 2378670579181841945}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &3317583525364942890 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1083345415633282611, guid: e708f34f4185946c0b70a41c3943f884, type: 3}
+  m_PrefabInstance: {fileID: 2378670579181841945}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &5999206045738136825 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8233647010039110368, guid: e708f34f4185946c0b70a41c3943f884, type: 3}
+  m_PrefabInstance: {fileID: 2378670579181841945}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &6499567539232513104 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8877059359219348041, guid: e708f34f4185946c0b70a41c3943f884, type: 3}
+  m_PrefabInstance: {fileID: 2378670579181841945}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &7843800514454812896 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5609368900171241209, guid: e708f34f4185946c0b70a41c3943f884, type: 3}
   m_PrefabInstance: {fileID: 2378670579181841945}
   m_PrefabAsset: {fileID: 0}
 --- !u!224 &8220415401955573341 stripped
@@ -2085,7 +2167,10 @@ PrefabInstance:
       objectReference: {fileID: 4687874511736256279, guid: 1054e6eb91436e549b2012d08c1dfa74, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 4897521120091058072, guid: d2797dc96e808460bacc209cec1b0d8a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 937983953092290618}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6915205055131791660, guid: d2797dc96e808460bacc209cec1b0d8a, type: 3}
       insertIndex: -1
