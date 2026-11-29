@@ -87,9 +87,8 @@ namespace TradeSim.EditorTools
             Level(2,"TofuSourCream",chineseFood,russianFood,"sour_cream","tofu");
             Level(3,"FoodDishes",chineseFood,russianFood,"mashed_potatoes_sour_cream","lychee_on_cane");
             Level(4,"KnifePartsA",blades,handles,"sugar","smashed_cucumber");
-            Level(5,"KnifePartsB",blades,handles,"sugar","smashed_cucumber");
-            Level(6,"SharedKnife",new[]{"knife"},new[]{"cucumber","sugar_cane"},"sugar","smashed_cucumber");
-            Level(7,"FinalExchange",new[]{"knife_blade","sugar_cane"},new[]{"knife_handle","cucumber"},"smashed_cucumber","sugar_cane");
+            Level(5,"SharedKnife",new[]{"knife"},new[]{"cucumber","sugar_cane"},"sugar","smashed_cucumber");
+            Level(6,"FinalExchange",new[]{"knife_blade","sugar_cane"},new[]{"knife_handle","cucumber"},"smashed_cucumber","sugar_cane");
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
 
