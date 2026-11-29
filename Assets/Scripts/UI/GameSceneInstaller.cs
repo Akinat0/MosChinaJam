@@ -38,7 +38,7 @@ namespace TradeSim.UI
             NetworkPrefabCatalog.RegisterAll(NetworkManager.Singleton);
             GameSession session = Instantiate(gameSessionPrefab);
             session.name = "GameSession";
-            session.Configure(GameContent.Level01, GameContent.Items, GameContent.Emojis);
+            session.Configure(GameContent.GetLevel(0), GameContent.Items, GameContent.Emojis);
             session.NetworkObject.Spawn();
             if (HotseatRuntime.Enabled)
                 session.ServerEnsureHotseatSeatB();

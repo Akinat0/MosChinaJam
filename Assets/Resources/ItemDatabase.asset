@@ -13,10 +13,23 @@ MonoBehaviour:
   m_Name: ItemDatabase
   m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.ItemDatabase
   items:
-  - {fileID: 11400000, guid: 7cd37d77a13e94756b1e4c2456063955, type: 2}
-  - {fileID: 11400000, guid: 2e2fcfd6539ca41acbf2642ff695b6b9, type: 2}
-  - {fileID: 11400000, guid: 4d4a639e5aea24d5fa7f9ae4a6b09941, type: 2}
-  - {fileID: 11400000, guid: 27b500821f2864812b68ffb452318914, type: 2}
-  - {fileID: 11400000, guid: 2e2bbb67bd90549d79a38555e824dfe1, type: 2}
-  - {fileID: 11400000, guid: 51329004d131744b2b8ebc6ae0c8607e, type: 2}
-  - {fileID: 11400000, guid: 1eede176981684abaa64d5585c7fb941, type: 2}
+  - {fileID: 11400000, guid: c08cb253e71384081944e90f32a3bcb0, type: 2}
+  - {fileID: 11400000, guid: 0160ec48fc94347e1a1bf3ee4be95b1b, type: 2}
+  - {fileID: 11400000, guid: 3dc07e23ec40d4c9b8dbf5eb3c16f077, type: 2}
+  - {fileID: 11400000, guid: 09788d3a764d642c78d880315ca1340f, type: 2}
+  - {fileID: 11400000, guid: 03f5ad854b49a4c38aae3ba5319ef4d7, type: 2}
+  - {fileID: 11400000, guid: 4526d30cac2fb4d05a92a75855f81352, type: 2}
+  - {fileID: 11400000, guid: 800d5de66e8fd44a6ae66b8cf04b24da, type: 2}
+  - {fileID: 11400000, guid: ef6fa52715f174716ad43bfa72b8e72e, type: 2}
+  - {fileID: 11400000, guid: 850df87900ca94d7ca528cab2f7b28c1, type: 2}
+  - {fileID: 11400000, guid: 814e470c370d248b9a796174f2640edb, type: 2}
+  - {fileID: 11400000, guid: fa6ca9bffe2dd4f62b97e25846dcb06c, type: 2}
+  - {fileID: 11400000, guid: 26e2c175206c0403c87002e06b656048, type: 2}
+  - {fileID: 11400000, guid: 00177d5da0f2a4715a98779a10517e9c, type: 2}
+  - {fileID: 11400000, guid: 9ba3d4180843a4c07b86e9c3ff30f467, type: 2}
+  - {fileID: 11400000, guid: 9eaeac55ff8c74a26a683a5d0991b8c0, type: 2}
+  - {fileID: 11400000, guid: 71caff9b38b154e1fae9d43530997750, type: 2}
+  - {fileID: 11400000, guid: 141ea4b5158194aa09b69e409af9c995, type: 2}
+  - {fileID: 11400000, guid: 241b31014cbd14ba3a4b5d243294ca75, type: 2}
+  - {fileID: 11400000, guid: 43d391608be7d4b4ca4e0dfeab3ae1eb, type: 2}
+  - {fileID: 11400000, guid: aa068df67626d484a87165d51661192c, type: 2}

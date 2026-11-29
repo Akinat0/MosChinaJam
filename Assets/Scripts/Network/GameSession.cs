@@ -51,7 +51,7 @@ namespace TradeSim.Network
         {
             Instance = this;
             if (level == null || itemDatabase == null || emojiAllowlist == null)
-                Configure(GameContent.Level01, GameContent.Items, GameContent.Emojis);
+                Configure(GameContent.GetLevel(0), GameContent.Items, GameContent.Emojis);
             else
                 GameContent.Build();
 

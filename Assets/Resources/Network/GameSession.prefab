@@ -73,7 +73,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Network.GameSession
   ShowTopMostFoldoutHeaderGroup: 1
-  level: {fileID: 11400000, guid: e1e60a6357c1d4836a86048ef2c12643, type: 2}
+  level: {fileID: 11400000, guid: 23299c4a2b628468f9c5178dd8dc0f4b, type: 2}
   itemDatabase: {fileID: 11400000, guid: 7b18282a2e715414ba86aaefc97bd6cb, type: 2}
   emojiAllowlist: {fileID: 11400000, guid: 5c591d810658f4af09dcb2d3e1f61d6e, type: 2}
   LevelComplete:

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7e6993fed574cd39396602170d3cc18, type: 3}
+  m_Name: Recipe_cucumber_knife_smashed_cucumber
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.CraftRecipe
+  recipeId: cucumber_knife_smashed_cucumber
+  ingredients:
+  - {fileID: 11400000, guid: 800d5de66e8fd44a6ae66b8cf04b24da, type: 2}
+  - {fileID: 11400000, guid: fa6ca9bffe2dd4f62b97e25846dcb06c, type: 2}
+  result: {fileID: 11400000, guid: 43d391608be7d4b4ca4e0dfeab3ae1eb, type: 2}

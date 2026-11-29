@@ -47,19 +47,7 @@ namespace TradeSim.EditorTools
             Debug.Log("TradeSim: game content (items/levels/emoji) rebuilt.");
         }
 
-        public static void CreateAllContent()
-        {
-            var orange = CreateItem("orange", "Апельсин", new Color(1f, 0.55f, 0.1f));
-            var lemon = CreateItem("lemon", "Лимон", new Color(0.95f, 0.9f, 0.2f));
-            var box = CreateItem("box", "Коробка", new Color(0.72f, 0.52f, 0.28f));
-            var screw = CreateItem("screw", "Винт", new Color(0.65f, 0.65f, 0.7f));
-            var juicer = CreateItem("juicer", "Соковыжималка", new Color(0.35f, 0.55f, 0.75f), "tool");
-            var lemonJuice = CreateItem("lemon_juice", "Сок лимона", new Color(0.95f, 0.95f, 0.35f));
-            var orangeJuice = CreateItem("orange_juice", "Сок апельсина", new Color(1f, 0.65f, 0.15f));
-            CreateItemDatabase(orange, lemon, box, screw, juicer, lemonJuice, orangeJuice);
-            CreateLevel01(orange, lemon);
-            CreateLevel02(orange, lemon, box, screw, juicer, lemonJuice, orangeJuice);
-        }
+        public static void CreateAllContent() => CampaignContentBuilder.Create();
 
         [MenuItem("TradeSim/Rebuild Network Prefabs", false, 13)]
         public static void RebuildNetworkPrefabs()
@@ -159,12 +147,29 @@ namespace TradeSim.EditorTools
 
         public static string Description(string id) => id switch
         {
-            "orange" => "Сочный оранжевый фрукт.", "lemon" => "Кислый жёлтый фрукт.",
-            "box" => "Прочная коробка для сборки полезных вещей.", "screw" => "Металлический крепёж для сборки.",
-            "juicer" => "Инструмент для получения сока. Сохраняется после использования.",
-            "lemon_juice" => "Свежий сок из лимона.", "orange_juice" => "Свежий сок из апельсина.", _ => ""
+            "rice" => "Зёрна риса для приготовления блюд.",
+            "noodles" => "Лапша для приготовления сытных блюд.",
+            "tofu" => "Мягкий соевый сыр.",
+            "sugar_cane" => "Сладкий стебель тростника.",
+            "lychee" => "Сладкий фрукт с сочной мякотью.",
+            "bread" => "Ломтик хлеба для бутербродов.",
+            "cucumber" => "Свежий хрустящий огурец.",
+            "potato" => "Картофель для приготовления пюре.",
+            "cranberry" => "Кислая красная ягода.",
+            "sour_cream" => "Густая сметана для приготовления блюд.",
+            "knife" => "Нож для обработки продуктов. Сохраняется после использования.",
+            "knife_handle" => "Ручка для сборки ножа.",
+            "knife_blade" => "Острое лезвие для сборки ножа.",
+            "tofu_noodles" => "Сытная лапша с кусочками тофу.",
+            "tofu_rice" => "Рис с кусочками тофу.",
+            "lychee_on_cane" => "Личи на сладком стебле тростника.",
+            "mashed_potatoes_sour_cream" => "Нежное картофельное пюре со сметаной.",
+            "cucumber_sandwich" => "Хлеб с хрустящим огурцом.",
+            "smashed_cucumber" => "Огурец, обработанный ножом.",
+            "sugar" => "Сладкий сахар из тростника.",
+            _ => ""
         };
-        static ItemDefinition CreateItem(string id, string displayName, Color color, string tag = null)
+        internal static ItemDefinition CreateItem(string id, string displayName, Color color, string tag = null)
         {
             string path = $"{ItemsPath}/Item_{id}.asset";
             var item = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
@@ -179,12 +184,12 @@ namespace TradeSim.EditorTools
             if (isNew) item.displayName = displayName;
             if (string.IsNullOrEmpty(item.description)) item.description = Description(id);
             item.tag = tag ?? id;
-            item.sprite = CreateColorSprite(id, color);
+            if (item.sprite == null) item.sprite = CreateColorSprite(id, color);
             EditorUtility.SetDirty(item);
             return item;
         }
 
-        static CraftRecipe CreateRecipe(string id, ItemDefinition a, ItemDefinition b, ItemDefinition result)
+        internal static CraftRecipe CreateRecipe(string id, ItemDefinition a, ItemDefinition b, ItemDefinition result)
         {
             string path = $"Assets/ScriptableObjects/Recipes/Recipe_{id}.asset";
             var recipe = AssetDatabase.LoadAssetAtPath<CraftRecipe>(path);
@@ -201,7 +206,7 @@ namespace TradeSim.EditorTools
             return recipe;
         }
 
-        static ItemDatabase CreateItemDatabase(params ItemDefinition[] items)
+        internal static ItemDatabase CreateItemDatabase(params ItemDefinition[] items)
         {
             string path = $"{ResourcesPath}/ItemDatabase.asset";
             var db = AssetDatabase.LoadAssetAtPath<ItemDatabase>(path);
@@ -215,86 +220,6 @@ namespace TradeSim.EditorTools
             db.RebuildLookup();
             EditorUtility.SetDirty(db);
             return db;
-        }
-
-        static LevelDefinition CreateLevel01(ItemDefinition orange, ItemDefinition lemon)
-        {
-            string path = $"{LevelsPath}/Level01_OrangeLemon.asset";
-            var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(path);
-            if (level == null)
-            {
-                level = ScriptableObject.CreateInstance<LevelDefinition>();
-                AssetDatabase.CreateAsset(level, path);
-            }
-
-            level.levelId = "level01_orange_lemon";
-            level.maxSlots = 8;
-            level.allowOneSidedTrade = true;
-            level.hostLoadout = new RoleLoadout
-            {
-                startingItems = new List<ItemDefinition> { orange },
-                questItems = new List<ItemDefinition> { lemon }
-            };
-            level.clientLoadout = new RoleLoadout
-            {
-                startingItems = new List<ItemDefinition> { lemon },
-                questItems = new List<ItemDefinition> { orange }
-            };
-            level.allowedRecipes = new List<CraftRecipe>();
-            EditorUtility.SetDirty(level);
-
-            string resPath = $"{ResourcesPath}/Level01_OrangeLemon.asset";
-            AssetDatabase.DeleteAsset(resPath);
-            AssetDatabase.CopyAsset(path, resPath);
-            return level;
-        }
-
-        static LevelDefinition CreateLevel02(
-            ItemDefinition orange,
-            ItemDefinition lemon,
-            ItemDefinition box,
-            ItemDefinition screw,
-            ItemDefinition juicer,
-            ItemDefinition lemonJuice,
-            ItemDefinition orangeJuice)
-        {
-            var recipeJuicer = CreateRecipe("box_screw_juicer", box, screw, juicer);
-            var recipeLemonJuice = CreateRecipe("juicer_lemon_juice", juicer, lemon, lemonJuice);
-            var recipeOrangeJuice = CreateRecipe("juicer_orange_juice", juicer, orange, orangeJuice);
-
-            string path = $"{LevelsPath}/Level02_Juicer.asset";
-            var level = AssetDatabase.LoadAssetAtPath<LevelDefinition>(path);
-            if (level == null)
-            {
-                level = ScriptableObject.CreateInstance<LevelDefinition>();
-                AssetDatabase.CreateAsset(level, path);
-            }
-
-            level.levelId = "level02_juicer";
-            level.maxSlots = 8;
-            level.allowOneSidedTrade = true;
-            level.hostLoadout = new RoleLoadout
-            {
-                startingItems = new List<ItemDefinition> { box, orange },
-                questItems = new List<ItemDefinition> { lemonJuice }
-            };
-            level.clientLoadout = new RoleLoadout
-            {
-                startingItems = new List<ItemDefinition> { screw, lemon },
-                questItems = new List<ItemDefinition> { orangeJuice }
-            };
-            level.allowedRecipes = new List<CraftRecipe>
-            {
-                recipeJuicer,
-                recipeLemonJuice,
-                recipeOrangeJuice
-            };
-            EditorUtility.SetDirty(level);
-
-            string resPath = $"{ResourcesPath}/Level02_Juicer.asset";
-            AssetDatabase.DeleteAsset(resPath);
-            AssetDatabase.CopyAsset(path, resPath);
-            return level;
         }
 
         static EmojiAllowlist CreateEmojiAllowlist()

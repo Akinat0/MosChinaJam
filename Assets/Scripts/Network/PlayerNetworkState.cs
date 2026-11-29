@@ -17,6 +17,7 @@ namespace TradeSim.Network
         public NetworkVariable<bool> TradeConfirmed = new();
         public NetworkVariable<FixedString64Bytes> OfferedItemId = new();
         public NetworkVariable<byte> SeatIndex = new();
+        public NetworkVariable<PlayerActivityZone> ActivityZone = new();
 
         public static event Action<PlayerNetworkState> LocalPlayerSpawned;
         public static event Action InventoryChanged;
@@ -350,6 +351,13 @@ namespace TradeSim.Network
             TradeConfirmed.Value = confirmed;
             session.ServerOnOfferChanged();
             session.ServerTryExecuteTrade();
+        }
+
+        [ServerRpc]
+        public void RequestActivityServerRpc(PlayerActivityZone zone)
+        {
+            if (zone < PlayerActivityZone.None || zone > PlayerActivityZone.EmojiChat || ActivityZone.Value == zone) return;
+            ActivityZone.Value = zone;
         }
 
         [ServerRpc]

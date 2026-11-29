@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8712718b05440cd9d5ecb9695bd0e65, type: 3}
+  m_Name: Level04_KnifePartsA
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Levels.LevelDefinition
+  levelId: level04_KnifePartsA
+  maxSlots: 8
+  allowOneSidedTrade: 1
+  hostLoadout:
+    startingItems:
+    - {fileID: 11400000, guid: 26e2c175206c0403c87002e06b656048, type: 2}
+    - {fileID: 11400000, guid: 26e2c175206c0403c87002e06b656048, type: 2}
+    - {fileID: 11400000, guid: 800d5de66e8fd44a6ae66b8cf04b24da, type: 2}
+    - {fileID: 11400000, guid: 850df87900ca94d7ca528cab2f7b28c1, type: 2}
+    questItems:
+    - {fileID: 11400000, guid: 43d391608be7d4b4ca4e0dfeab3ae1eb, type: 2}
+  clientLoadout:
+    startingItems:
+    - {fileID: 11400000, guid: 00177d5da0f2a4715a98779a10517e9c, type: 2}
+    - {fileID: 11400000, guid: 00177d5da0f2a4715a98779a10517e9c, type: 2}
+    - {fileID: 11400000, guid: 09788d3a764d642c78d880315ca1340f, type: 2}
+    - {fileID: 11400000, guid: 03f5ad854b49a4c38aae3ba5319ef4d7, type: 2}
+    questItems:
+    - {fileID: 11400000, guid: aa068df67626d484a87165d51661192c, type: 2}
+  allowedRecipes:
+  - {fileID: 11400000, guid: bcadc5727abde4d8aba6a1f7e8a759ab, type: 2}
+  - {fileID: 11400000, guid: e40ff6df8a20e460e9c691f3827bcf3c, type: 2}
+  - {fileID: 11400000, guid: 58c36c32c3fcf43fd86c92a6a44e55be, type: 2}
+  - {fileID: 11400000, guid: cde066ff9bdc540709517364226d0f78, type: 2}
+  - {fileID: 11400000, guid: 61cee61131ef24a8a8fa5f4e653609b2, type: 2}
+  - {fileID: 11400000, guid: 4ba90d4a6fb3240ffad68dcd2293d712, type: 2}
+  - {fileID: 11400000, guid: a27c0759ac5e543c2a67a99cdc1dff37, type: 2}
+  - {fileID: 11400000, guid: 02a464d413c3f420888db291a2fa685e, type: 2}

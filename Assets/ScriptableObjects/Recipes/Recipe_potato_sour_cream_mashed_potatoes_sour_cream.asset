@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7e6993fed574cd39396602170d3cc18, type: 3}
+  m_Name: Recipe_potato_sour_cream_mashed_potatoes_sour_cream
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.CraftRecipe
+  recipeId: potato_sour_cream_mashed_potatoes_sour_cream
+  ingredients:
+  - {fileID: 11400000, guid: ef6fa52715f174716ad43bfa72b8e72e, type: 2}
+  - {fileID: 11400000, guid: 814e470c370d248b9a796174f2640edb, type: 2}
+  result: {fileID: 11400000, guid: 141ea4b5158194aa09b69e409af9c995, type: 2}

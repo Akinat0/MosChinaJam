@@ -17,12 +17,12 @@ MonoBehaviour:
   allowOneSidedTrade: 1
   hostLoadout:
     startingItems:
-    - {fileID: 11400000, guid: 7cd37d77a13e94756b1e4c2456063955, type: 2}
+    - {fileID: 11400000, guid: 850df87900ca94d7ca528cab2f7b28c1, type: 2}
     questItems:
-    - {fileID: 11400000, guid: 2e2fcfd6539ca41acbf2642ff695b6b9, type: 2}
+    - {fileID: 11400000, guid: c08cb253e71384081944e90f32a3bcb0, type: 2}
   clientLoadout:
     startingItems:
-    - {fileID: 11400000, guid: 2e2fcfd6539ca41acbf2642ff695b6b9, type: 2}
+    - {fileID: 11400000, guid: c08cb253e71384081944e90f32a3bcb0, type: 2}
     questItems:
-    - {fileID: 11400000, guid: 7cd37d77a13e94756b1e4c2456063955, type: 2}
+    - {fileID: 11400000, guid: 850df87900ca94d7ca528cab2f7b28c1, type: 2}
   allowedRecipes: []

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7e6993fed574cd39396602170d3cc18, type: 3}
+  m_Name: Recipe_cucumber_bread_cucumber_sandwich
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.CraftRecipe
+  recipeId: cucumber_bread_cucumber_sandwich
+  ingredients:
+  - {fileID: 11400000, guid: 800d5de66e8fd44a6ae66b8cf04b24da, type: 2}
+  - {fileID: 11400000, guid: 4526d30cac2fb4d05a92a75855f81352, type: 2}
+  result: {fileID: 11400000, guid: 241b31014cbd14ba3a4b5d243294ca75, type: 2}

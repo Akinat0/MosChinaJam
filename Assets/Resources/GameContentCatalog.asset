@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a58991e2e34f148a99eaa14d07a3da08, type: 3}
+  m_Name: GameContentCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::TradeSim.Core.GameContentCatalog
+  levels:
+  - {fileID: 11400000, guid: 23299c4a2b628468f9c5178dd8dc0f4b, type: 2}
+  - {fileID: 11400000, guid: 51de374fdb94848be8ea62fcbf5a4d8f, type: 2}
+  - {fileID: 11400000, guid: 154366a4332904c6a9a533a2992fc160, type: 2}
+  - {fileID: 11400000, guid: 515c4558583dd40ab896528bc2d673ef, type: 2}
+  - {fileID: 11400000, guid: 0ccf4f05a6ddb43e98fa3c7ab25a9652, type: 2}
+  - {fileID: 11400000, guid: 55cebfb2360d94dbd8de8006190a215c, type: 2}
+  - {fileID: 11400000, guid: 41e1ab748f6d5481b964ca4ea06cc8cb, type: 2}
+  recipes:
+  - {fileID: 11400000, guid: bcadc5727abde4d8aba6a1f7e8a759ab, type: 2}
+  - {fileID: 11400000, guid: e40ff6df8a20e460e9c691f3827bcf3c, type: 2}
+  - {fileID: 11400000, guid: 58c36c32c3fcf43fd86c92a6a44e55be, type: 2}
+  - {fileID: 11400000, guid: cde066ff9bdc540709517364226d0f78, type: 2}
+  - {fileID: 11400000, guid: 61cee61131ef24a8a8fa5f4e653609b2, type: 2}
+  - {fileID: 11400000, guid: 4ba90d4a6fb3240ffad68dcd2293d712, type: 2}
+  - {fileID: 11400000, guid: a27c0759ac5e543c2a67a99cdc1dff37, type: 2}
+  - {fileID: 11400000, guid: 02a464d413c3f420888db291a2fa685e, type: 2}
