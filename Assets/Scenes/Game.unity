@@ -759,6 +759,10 @@ PrefabInstance:
       propertyPath: m_Value
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2707111888084127224, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2795553611131466834, guid: ec39e618be7174a8db5bfa58e4080cbf, type: 3}
       propertyPath: m_Pivot.x
       value: 0
